@@ -28,7 +28,6 @@
 <a href="support.html">Support</a>
 <a href="datenschutz.html" class="hide-xs">Datenschutz</a>
 <a href="nutzungsbedingungen.html" class="hide-sm" aria-current="page">Nutzungsbedingungen</a>
-<a href="impressum.html" class="hide-sm">Impressum</a>
 <a class="lang" href="en/terms.html" hreflang="en" lang="en">EN</a>
 </nav>
 </div></header>
@@ -46,7 +45,7 @@
 </svg></div></div>
 <div class="narrow"><article class="doc">
 <h2>1. Geltungsbereich und Lizenz</h2>
-<p>Diese Bedingungen gelten für die iOS-App FocusLagoon, angeboten von <mark class="todo">[VOR- UND NACHNAME]</mark> (siehe <a href="impressum.html">Impressum</a>). Für die Nutzung gilt die <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Standard-Lizenzvereinbarung für Apps von Apple (EULA)</a>. Diese Seite ergänzt sie um Informationen zu Käufen in der App.</p>
+<p>Diese Bedingungen gelten für die iOS-App FocusLagoon, (Anbieter siehe <a href="impressum.html">Impressum</a>). Für die Nutzung gilt die <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Standard-Lizenzvereinbarung für Apps von Apple (EULA)</a>. Diese Seite ergänzt sie um Informationen zu Käufen in der App.</p>
 
 <h2>2. Kostenlose Nutzung</h2>
 <p>FocusLagoon ist kostenlos nutzbar. Perlen, die Währung im Spiel, verdienst du durch Fokussitzungen; sie lassen sich nicht kaufen, haben keinen Geldwert und können nicht ausgezahlt oder übertragen werden.</p>
@@ -90,6 +89,15 @@
 <p class="copy">© 2026 FocusLagoon · Mit Liebe für ruhige Köpfe gemacht.</p>
 </div></footer>
 <script>
+document.querySelectorAll("a.mail").forEach(function (a) {
+  var r = function (x) { return x.split("").reverse().join(""); };
+  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
+  a.href = "mailto:" + e; a.textContent = e;
+});
+(function () {
+  var m = document.querySelector("a.mail");
+  document.querySelectorAll(".mailbtn").forEach(function (b) { if (m) b.href = m.href; else b.style.display = "none"; });
+})();
 (function () {
   var els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }

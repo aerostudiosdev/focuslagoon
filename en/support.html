@@ -28,7 +28,6 @@
 <a href="../en/support.html" aria-current="page">Support</a>
 <a href="../en/privacy.html" class="hide-xs">Privacy</a>
 <a href="../en/terms.html" class="hide-sm">Terms</a>
-<a href="../en/imprint.html" class="hide-sm">Imprint</a>
 <a class="lang" href="../support.html" hreflang="de" lang="de">DE</a>
 </nav>
 </div></header>
@@ -48,7 +47,7 @@
 <div class="contact">
 <img class="avatar" src="../assets/img/avatars/seaOtter.webp" alt="" width="66" height="66">
 <div><b>Just write to me.</b><span>I read every message and usually reply within a day or two.</span></div>
-<a class="pebble" href="mailto:"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Send an email</a>
+<a class="pebble mailbtn" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Send an email</a>
 </div>
 <p>Address: <mark class="todo">[E-MAIL]</mark>. Helpful: your iPhone model, iOS version and app version (in FocusLagoon Settings, at the bottom).</p>
 <h2>Frequently asked questions</h2>
@@ -72,6 +71,15 @@
 <p class="copy">© 2026 FocusLagoon · Made with love for calm minds.</p>
 </div></footer>
 <script>
+document.querySelectorAll("a.mail").forEach(function (a) {
+  var r = function (x) { return x.split("").reverse().join(""); };
+  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
+  a.href = "mailto:" + e; a.textContent = e;
+});
+(function () {
+  var m = document.querySelector("a.mail");
+  document.querySelectorAll(".mailbtn").forEach(function (b) { if (m) b.href = m.href; else b.style.display = "none"; });
+})();
 (function () {
   var els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }

@@ -12,12 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # Real data. Anything still None is shown as a highlighted placeholder.
 # ---------------------------------------------------------------------------
 OWNER = {
-    "name": None,        # e.g. "Enzo Mustermann" (natural person) or company name + legal form
-    "street": None,      # e.g. "Musterstraße 1"
-    "city": None,        # e.g. "12345 Musterstadt"
-    "country_de": None,  # e.g. "Deutschland"
-    "country_en": None,  # e.g. "Germany"
-    "email": None,       # contact / support address
+    "name": None,   # full name (or company with legal form), shown only in the imprint
+    "email": None,  # contact address; written into the pages obfuscated, put together by a script
 }
 UPDATED = {"de": "7. Dezember 2026", "en": "7 December 2026"}
 APP_STORE_URL = None  # e.g. "https://apps.apple.com/app/id1234567890"
@@ -30,14 +26,11 @@ def v(key, label):
 
 def email_link():
     e = OWNER.get("email")
-    return f'<a href="mailto:{e}">{e}</a>' if e else '<mark class="todo">[E-MAIL]</mark>'
-
-
-def address(lang):
-    country = v("country_de", "LAND") if lang == "de" else v("country_en", "COUNTRY")
-    if lang == "de":
-        return f'{v("name", "VOR- UND NACHNAME")}<br>{v("street", "STRASSE UND HAUSNUMMER")}<br>{v("city", "PLZ ORT")}<br>{country}'
-    return f'{v("name", "FULL NAME")}<br>{v("street", "STREET AND NUMBER")}<br>{v("city", "POSTCODE CITY")}<br>{country}'
+    if not e:
+        return '<mark class="todo">[E-MAIL]</mark>'
+    user, domain = e.split("@")
+    # Put together by a script so address harvesters don't find it in the HTML.
+    return f'<a class="mail" data-u="{user[::-1]}" data-d="{domain[::-1]}">{user} [at] {domain}</a>'
 
 
 PAGES = {
@@ -113,6 +106,8 @@ def page(key, lang, title, description, body):
     other_lang = "en" if lang == "de" else "de"
     nav_items = []
     for k, label in NAV[lang]:
+        if k == "imprint":
+            continue
         cls = ' class="hide-sm"' if k in ("terms", "imprint") else (' class="hide-xs"' if k == "privacy" else "")
         cur = ' aria-current="page"' if k == key else ""
         nav_items.append(f'<a href="{href(path, k, lang)}"{cls}{cur}>{label}</a>')
@@ -150,6 +145,7 @@ def page(key, lang, title, description, body):
 {body.strip().replace("{UP}", up)}
 </article></div>"""
 
+    ROBOTS = '<meta name="robots" content="noindex, nofollow, noarchive">\n' if key == "imprint" else ""
     html = f"""<!DOCTYPE html>
 <html lang="{lang}" class="no-js">
 <head>
@@ -165,7 +161,7 @@ def page(key, lang, title, description, body):
 <meta property="og:image" content="{BASE_URL}assets/og.png">
 <meta property="og:url" content="{BASE_URL}{path.replace("index.html", "")}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="{BASE_URL}{path.replace("index.html", "")}">
+{ROBOTS}<link rel="canonical" href="{BASE_URL}{path.replace("index.html", "")}">
 <link rel="alternate" hreflang="de" href="{BASE_URL}{PAGES[key][0].replace("index.html", "")}">
 <link rel="alternate" hreflang="en" href="{BASE_URL}{PAGES[key][1].replace("index.html", "")}">
 <link rel="icon" type="image/png" href="{up}assets/favicon.png">
@@ -190,6 +186,15 @@ def page(key, lang, title, description, body):
 <p class="copy">© 2026 FocusLagoon · {"Mit Liebe für ruhige Köpfe gemacht." if lang == "de" else "Made with love for calm minds."}</p>
 </div></footer>
 <script>
+document.querySelectorAll("a.mail").forEach(function (a) {{
+  var r = function (x) {{ return x.split("").reverse().join(""); }};
+  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
+  a.href = "mailto:" + e; a.textContent = e;
+}});
+(function () {{
+  var m = document.querySelector("a.mail");
+  document.querySelectorAll(".mailbtn").forEach(function (b) {{ if (m) b.href = m.href; else b.style.display = "none"; }});
+}})();
 (function () {{
   var els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) {{ els.forEach(function (e) {{ e.classList.add("in"); }}); return; }}
@@ -412,7 +417,7 @@ PRIVACY = {
 <p class="lead">FocusLagoon ist ein Fokus-Timer. Er ist so gebaut, dass deine Daten bei dir bleiben: kein Konto, keine Werbung, kein Tracking.</p>
 
 <h2>Verantwortlicher</h2>
-<p>{address("de")}<br>E-Mail: {email_link()}</p>
+<p>Verantwortlich ist der Anbieter von FocusLagoon (siehe <a href="impressum.html">Impressum</a>). Erreichbar per E-Mail: {email_link()}</p>
 
 <h2>Was auf deinem Gerät bleibt</h2>
 <p>Deine Fokussitzungen, eingegebenen Aufgaben, deine Lagune, Perlen, Deko, Flaschenpost und Einstellungen werden auf deinem iPhone gespeichert. Es gibt kein Konto und keinen eigenen Server. Wir können diese Daten nicht sehen.</p>
@@ -462,7 +467,7 @@ PRIVACY = {
 <p class="lead">FocusLagoon is a focus timer. It is built so that your data stays with you: no account, no ads, no tracking.</p>
 
 <h2>Who is responsible</h2>
-<p>{address("en")}<br>Email: {email_link()}</p>
+<p>The controller is the provider of FocusLagoon (see <a href="imprint.html">Imprint</a>). Contact by email: {email_link()}</p>
 
 <h2>What stays on your device</h2>
 <p>Your focus sessions, the tasks you type, your lagoon, pearls, decor, messages in a bottle and your settings are stored on your iPhone. There is no account and no server of ours. We cannot see this data.</p>
@@ -517,7 +522,7 @@ TERMS = {
 <p class="stand">Stand: {UPDATED["de"]}</p>
 
 <h2>1. Geltungsbereich und Lizenz</h2>
-<p>Diese Bedingungen gelten für die iOS-App FocusLagoon, angeboten von {v("name", "VOR- UND NACHNAME")} (siehe <a href="impressum.html">Impressum</a>). Für die Nutzung gilt die <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Standard-Lizenzvereinbarung für Apps von Apple (EULA)</a>. Diese Seite ergänzt sie um Informationen zu Käufen in der App.</p>
+<p>Diese Bedingungen gelten für die iOS-App FocusLagoon, (Anbieter siehe <a href="impressum.html">Impressum</a>). Für die Nutzung gilt die <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Standard-Lizenzvereinbarung für Apps von Apple (EULA)</a>. Diese Seite ergänzt sie um Informationen zu Käufen in der App.</p>
 
 <h2>2. Kostenlose Nutzung</h2>
 <p>FocusLagoon ist kostenlos nutzbar. Perlen, die Währung im Spiel, verdienst du durch Fokussitzungen; sie lassen sich nicht kaufen, haben keinen Geldwert und können nicht ausgezahlt oder übertragen werden.</p>
@@ -555,7 +560,7 @@ TERMS = {
 <p class="stand">Last updated: {UPDATED["en"]}</p>
 
 <h2>1. Scope and licence</h2>
-<p>These terms apply to the iOS app FocusLagoon, offered by {v("name", "FULL NAME")} (see <a href="imprint.html">Imprint</a>). Your use of the app is governed by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple's Standard Licensed Application End User License Agreement (EULA)</a>. This page adds information about in-app purchases.</p>
+<p>These terms apply to the iOS app FocusLagoon, (provider: see <a href="imprint.html">Imprint</a>). Your use of the app is governed by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple's Standard Licensed Application End User License Agreement (EULA)</a>. This page adds information about in-app purchases.</p>
 
 <h2>2. Free use</h2>
 <p>FocusLagoon is free to use. Pearls, the in-game currency, are earned through focus sessions; they cannot be bought, have no monetary value and cannot be cashed out or transferred.</p>
@@ -599,7 +604,7 @@ SUPPORT = {
 <div class="contact">
 <img class="avatar" src="{{UP}}assets/img/avatars/seaOtter.webp" alt="" width="66" height="66">
 <div><b>Schreib mir einfach.</b><span>Ich lese jede Nachricht und antworte meist innerhalb von ein, zwei Tagen.</span></div>
-<a class="pebble" href="mailto:{OWNER.get('email') or ''}">{ICON_MAIL}E-Mail schreiben</a>
+<a class="pebble mailbtn" href="#">{ICON_MAIL}E-Mail schreiben</a>
 </div>
 <p>Adresse: {email_link()}. Hilfreich sind dein iPhone-Modell, die iOS-Version und die App-Version (in FocusLagoon unter Einstellungen, ganz unten).</p>
 <h2>Häufige Fragen</h2>
@@ -617,7 +622,7 @@ SUPPORT = {
 <div class="contact">
 <img class="avatar" src="{{UP}}assets/img/avatars/seaOtter.webp" alt="" width="66" height="66">
 <div><b>Just write to me.</b><span>I read every message and usually reply within a day or two.</span></div>
-<a class="pebble" href="mailto:{OWNER.get('email') or ''}">{ICON_MAIL}Send an email</a>
+<a class="pebble mailbtn" href="#">{ICON_MAIL}Send an email</a>
 </div>
 <p>Address: {email_link()}. Helpful: your iPhone model, iOS version and app version (in FocusLagoon Settings, at the bottom).</p>
 <h2>Frequently asked questions</h2>
@@ -635,23 +640,11 @@ SUPPORT = {
 IMPRINT = {
     "de": f"""
 <h1>Impressum</h1>
-<h2>Angaben gemäß § 5 DDG</h2>
-<p>{address("de")}</p>
-<h2>Kontakt</h2>
-<p>E-Mail: {email_link()}</p>
-<h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
-<p>{v("name", "VOR- UND NACHNAME")}, Anschrift wie oben</p>
-<h2>Verbraucherstreitbeilegung</h2>
-<p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+<p>Angaben gemäß § 5 DDG:<br>{v("name", "VOR- UND NACHNAME")}<br>E-Mail: {email_link()}</p>
 """,
     "en": f"""
 <h1>Imprint</h1>
-<p class="stand">Legal notice required by German law (§ 5 DDG).</p>
-<p>{address("en")}</p>
-<h2>Contact</h2>
-<p>Email: {email_link()}</p>
-<h2>Consumer dispute resolution</h2>
-<p>We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.</p>
+<p>Information according to § 5 DDG (German law):<br>{v("name", "FULL NAME")}<br>Email: {email_link()}</p>
 """,
 }
 

@@ -28,7 +28,6 @@
 <a href="../en/support.html">Support</a>
 <a href="../en/privacy.html" class="hide-xs">Privacy</a>
 <a href="../en/terms.html" class="hide-sm">Terms</a>
-<a href="../en/imprint.html" class="hide-sm">Imprint</a>
 <a class="lang" href="../index.html" hreflang="de" lang="de">DE</a>
 </nav>
 </div></header>
@@ -221,6 +220,15 @@
 <p class="copy">© 2026 FocusLagoon · Made with love for calm minds.</p>
 </div></footer>
 <script>
+document.querySelectorAll("a.mail").forEach(function (a) {
+  var r = function (x) { return x.split("").reverse().join(""); };
+  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
+  a.href = "mailto:" + e; a.textContent = e;
+});
+(function () {
+  var m = document.querySelector("a.mail");
+  document.querySelectorAll(".mailbtn").forEach(function (b) { if (m) b.href = m.href; else b.style.display = "none"; });
+})();
 (function () {
   var els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }

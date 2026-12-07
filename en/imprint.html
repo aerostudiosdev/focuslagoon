@@ -13,6 +13,7 @@
 <meta property="og:image" content="https://aerostudiosdev.github.io/focuslagoon/assets/og.png">
 <meta property="og:url" content="https://aerostudiosdev.github.io/focuslagoon/en/imprint.html">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="canonical" href="https://aerostudiosdev.github.io/focuslagoon/en/imprint.html">
 <link rel="alternate" hreflang="de" href="https://aerostudiosdev.github.io/focuslagoon/impressum.html">
 <link rel="alternate" hreflang="en" href="https://aerostudiosdev.github.io/focuslagoon/en/imprint.html">
@@ -28,7 +29,6 @@
 <a href="../en/support.html">Support</a>
 <a href="../en/privacy.html" class="hide-xs">Privacy</a>
 <a href="../en/terms.html" class="hide-sm">Terms</a>
-<a href="../en/imprint.html" class="hide-sm" aria-current="page">Imprint</a>
 <a class="lang" href="../impressum.html" hreflang="de" lang="de">DE</a>
 </nav>
 </div></header>
@@ -37,7 +37,7 @@
 <div class="wrap">
 <img class="buddy" src="../assets/img/friends/penguin.webp" alt="" width="260" height="160">
 <h1>Imprint</h1>
-<p>Who is behind FocusLagoon. · Legal notice required by German law (§ 5 DDG).</p>
+<p>Who is behind FocusLagoon.</p>
 </div>
 <div class="floor" aria-hidden="true"><svg viewBox="0 0 1440 120" preserveAspectRatio="none">
 <path class="f1" d="M0 64c120-26 260-34 420-16s300 34 470 22 330-46 550-30v100H0z"/>
@@ -45,11 +45,7 @@
 <path class="f3" d="M0 104c200-12 420-14 640-6s420 12 560 6 180-8 240-6v22H0z"/>
 </svg></div></div>
 <div class="narrow"><article class="doc">
-<p><mark class="todo">[FULL NAME]</mark><br><mark class="todo">[STREET AND NUMBER]</mark><br><mark class="todo">[POSTCODE CITY]</mark><br><mark class="todo">[COUNTRY]</mark></p>
-<h2>Contact</h2>
-<p>Email: <mark class="todo">[E-MAIL]</mark></p>
-<h2>Consumer dispute resolution</h2>
-<p>We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.</p>
+<p>Information according to § 5 DDG (German law):<br><mark class="todo">[FULL NAME]</mark><br>Email: <mark class="todo">[E-MAIL]</mark></p>
 </article></div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -62,6 +58,15 @@
 <p class="copy">© 2026 FocusLagoon · Made with love for calm minds.</p>
 </div></footer>
 <script>
+document.querySelectorAll("a.mail").forEach(function (a) {
+  var r = function (x) { return x.split("").reverse().join(""); };
+  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
+  a.href = "mailto:" + e; a.textContent = e;
+});
+(function () {
+  var m = document.querySelector("a.mail");
+  document.querySelectorAll(".mailbtn").forEach(function (b) { if (m) b.href = m.href; else b.style.display = "none"; });
+})();
 (function () {
   var els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }

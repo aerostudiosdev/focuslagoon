@@ -28,7 +28,6 @@
 <a href="support.html">Support</a>
 <a href="datenschutz.html" class="hide-xs" aria-current="page">Datenschutz</a>
 <a href="nutzungsbedingungen.html" class="hide-sm">Nutzungsbedingungen</a>
-<a href="impressum.html" class="hide-sm">Impressum</a>
 <a class="lang" href="en/privacy.html" hreflang="en" lang="en">EN</a>
 </nav>
 </div></header>
@@ -48,7 +47,7 @@
 <p class="lead">FocusLagoon ist ein Fokus-Timer. Er ist so gebaut, dass deine Daten bei dir bleiben: kein Konto, keine Werbung, kein Tracking.</p>
 
 <h2>Verantwortlicher</h2>
-<p><mark class="todo">[VOR- UND NACHNAME]</mark><br><mark class="todo">[STRASSE UND HAUSNUMMER]</mark><br><mark class="todo">[PLZ ORT]</mark><br><mark class="todo">[LAND]</mark><br>E-Mail: <mark class="todo">[E-MAIL]</mark></p>
+<p>Verantwortlich ist der Anbieter von FocusLagoon (siehe <a href="impressum.html">Impressum</a>). Erreichbar per E-Mail: <mark class="todo">[E-MAIL]</mark></p>
 
 <h2>Was auf deinem Gerät bleibt</h2>
 <p>Deine Fokussitzungen, eingegebenen Aufgaben, deine Lagune, Perlen, Deko, Flaschenpost und Einstellungen werden auf deinem iPhone gespeichert. Es gibt kein Konto und keinen eigenen Server. Wir können diese Daten nicht sehen.</p>
@@ -103,6 +102,15 @@
 <p class="copy">© 2026 FocusLagoon · Mit Liebe für ruhige Köpfe gemacht.</p>
 </div></footer>
 <script>
+document.querySelectorAll("a.mail").forEach(function (a) {
+  var r = function (x) { return x.split("").reverse().join(""); };
+  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
+  a.href = "mailto:" + e; a.textContent = e;
+});
+(function () {
+  var m = document.querySelector("a.mail");
+  document.querySelectorAll(".mailbtn").forEach(function (b) { if (m) b.href = m.href; else b.style.display = "none"; });
+})();
 (function () {
   var els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }

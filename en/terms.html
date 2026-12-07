@@ -28,7 +28,6 @@
 <a href="../en/support.html">Support</a>
 <a href="../en/privacy.html" class="hide-xs">Privacy</a>
 <a href="../en/terms.html" class="hide-sm" aria-current="page">Terms</a>
-<a href="../en/imprint.html" class="hide-sm">Imprint</a>
 <a class="lang" href="../nutzungsbedingungen.html" hreflang="de" lang="de">DE</a>
 </nav>
 </div></header>
@@ -46,7 +45,7 @@
 </svg></div></div>
 <div class="narrow"><article class="doc">
 <h2>1. Scope and licence</h2>
-<p>These terms apply to the iOS app FocusLagoon, offered by <mark class="todo">[FULL NAME]</mark> (see <a href="imprint.html">Imprint</a>). Your use of the app is governed by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple's Standard Licensed Application End User License Agreement (EULA)</a>. This page adds information about in-app purchases.</p>
+<p>These terms apply to the iOS app FocusLagoon, (provider: see <a href="imprint.html">Imprint</a>). Your use of the app is governed by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple's Standard Licensed Application End User License Agreement (EULA)</a>. This page adds information about in-app purchases.</p>
 
 <h2>2. Free use</h2>
 <p>FocusLagoon is free to use. Pearls, the in-game currency, are earned through focus sessions; they cannot be bought, have no monetary value and cannot be cashed out or transferred.</p>
@@ -90,6 +89,15 @@
 <p class="copy">© 2026 FocusLagoon · Made with love for calm minds.</p>
 </div></footer>
 <script>
+document.querySelectorAll("a.mail").forEach(function (a) {
+  var r = function (x) { return x.split("").reverse().join(""); };
+  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
+  a.href = "mailto:" + e; a.textContent = e;
+});
+(function () {
+  var m = document.querySelector("a.mail");
+  document.querySelectorAll(".mailbtn").forEach(function (b) { if (m) b.href = m.href; else b.style.display = "none"; });
+})();
 (function () {
   var els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }

@@ -28,7 +28,6 @@
 <a href="support.html" aria-current="page">Support</a>
 <a href="datenschutz.html" class="hide-xs">Datenschutz</a>
 <a href="nutzungsbedingungen.html" class="hide-sm">Nutzungsbedingungen</a>
-<a href="impressum.html" class="hide-sm">Impressum</a>
 <a class="lang" href="en/support.html" hreflang="en" lang="en">EN</a>
 </nav>
 </div></header>
@@ -48,7 +47,7 @@
 <div class="contact">
 <img class="avatar" src="assets/img/avatars/seaOtter.webp" alt="" width="66" height="66">
 <div><b>Schreib mir einfach.</b><span>Ich lese jede Nachricht und antworte meist innerhalb von ein, zwei Tagen.</span></div>
-<a class="pebble" href="mailto:"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>E-Mail schreiben</a>
+<a class="pebble mailbtn" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>E-Mail schreiben</a>
 </div>
 <p>Adresse: <mark class="todo">[E-MAIL]</mark>. Hilfreich sind dein iPhone-Modell, die iOS-Version und die App-Version (in FocusLagoon unter Einstellungen, ganz unten).</p>
 <h2>Häufige Fragen</h2>
@@ -72,6 +71,15 @@
 <p class="copy">© 2026 FocusLagoon · Mit Liebe für ruhige Köpfe gemacht.</p>
 </div></footer>
 <script>
+document.querySelectorAll("a.mail").forEach(function (a) {
+  var r = function (x) { return x.split("").reverse().join(""); };
+  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
+  a.href = "mailto:" + e; a.textContent = e;
+});
+(function () {
+  var m = document.querySelector("a.mail");
+  document.querySelectorAll(".mailbtn").forEach(function (b) { if (m) b.href = m.href; else b.style.display = "none"; });
+})();
 (function () {
   var els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
