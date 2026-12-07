@@ -60,46 +60,143 @@ def href(from_path, key, lang):
     return "../" * depth + target
 
 
+
+BASE_URL = "https://aerostudiosdev.github.io/focuslagoon/"
+
+# Which friend floats above which text page.
+PAGE_BUDDY = {"privacy": "turtle", "terms": "whale", "support": "seaotter", "imprint": "penguin"}
+
+SUBTITLE = {
+    "privacy": {"de": "Deine Daten bleiben bei dir.", "en": "Your data stays with you."},
+    "terms": {"de": "Was gilt, wenn du FocusLagoon nutzt und Plus kaufst.", "en": "What applies when you use FocusLagoon and buy Plus."},
+    "support": {"de": "Hilfe, Antworten und ein offenes Ohr.", "en": "Help, answers and a friendly ear."},
+    "imprint": {"de": "Angaben zum Anbieter.", "en": "Who is behind FocusLagoon."},
+}
+
+ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>'
+ICON_MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>'
+
+
+def bubbles(n=14, seed=7):
+    import random
+    r = random.Random(seed)
+    spans = []
+    for _ in range(n):
+        spans.append(
+            f'<span style="--x:{r.uniform(2, 98):.1f}%;--s:{r.choice([6, 8, 10, 12, 14, 18, 22])}px;'
+            f'--d:{r.uniform(9, 18):.1f}s;--delay:-{r.uniform(0, 18):.1f}s"></span>'
+        )
+    return f'<div class="bubbles" aria-hidden="true">{"".join(spans)}</div>'
+
+
+FLOOR = """<div class="floor" aria-hidden="true"><svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+<path class="f1" d="M0 64c120-26 260-34 420-16s300 34 470 22 330-46 550-30v100H0z"/>
+<path class="f2" d="M0 84c160-22 330-26 520-10s340 24 520 12 260-26 400-18v52H0z"/>
+<path class="f3" d="M0 104c200-12 420-14 640-6s420 12 560 6 180-8 240-6v22H0z"/>
+</svg></div>"""
+
+
+def water_open(cls):
+    return f'<div class="water {cls}">{bubbles()}'
+
+
+def water_close():
+    return f"{FLOOR}</div>"
+
+
 def page(key, lang, title, description, body):
+    import re
     path = PAGES[key][0 if lang == "de" else 1]
     up = "../" * path.count("/")
     other_lang = "en" if lang == "de" else "de"
-    other = href(path, key, other_lang)
-    nav = "\n".join(
-        f'<a href="{href(path, k, lang)}"{" aria-current=page" if k == key else ""}>{label}</a>' for k, label in NAV[lang]
+    nav_items = []
+    for k, label in NAV[lang]:
+        cls = ' class="hide-sm"' if k in ("terms", "imprint") else (' class="hide-xs"' if k == "privacy" else "")
+        cur = ' aria-current="page"' if k == key else ""
+        nav_items.append(f'<a href="{href(path, k, lang)}"{cls}{cur}>{label}</a>')
+    nav_items.append(
+        f'<a class="lang" href="{href(path, key, other_lang)}" hreflang="{other_lang}" lang="{other_lang}">{"EN" if lang == "de" else "DE"}</a>'
     )
-    footer_links = " ".join(f'<a href="{href(path, k, lang)}">{label}</a>' for k, label in NAV[lang])
-    full_title = "FocusLagoon" if key == "home" else f"{title} – FocusLagoon"
-    alt_de = "https://aerostudiosdev.github.io/focuslagoon/" + PAGES[key][0]
-    alt_en = "https://aerostudiosdev.github.io/focuslagoon/" + PAGES[key][1]
+    footer_links = "\n".join(f'<a href="{href(path, k, lang)}">{label}</a>' for k, label in NAV[lang])
+    full_title = (
+        ("FocusLagoon – Pomodoro mit Meeresfreunden" if lang == "de" else "FocusLagoon – Pomodoro with sea friends")
+        if key == "home"
+        else f"{title} – FocusLagoon"
+    )
+
+    if key == "home":
+        main = body.strip().replace("{UP}", up)
+    else:
+        m = re.search(r"<h1>(.*?)</h1>\s*", body)
+        h1 = m.group(1)
+        body = body[: m.start()] + body[m.end():]
+        stand = ""
+        sm = re.search(r'<p class="stand">(.*?)</p>\s*', body)
+        if sm:
+            stand = sm.group(1)
+            body = body[: sm.start()] + body[sm.end():]
+        sub = SUBTITLE[key][lang] + (f" · {stand}" if stand else "")
+        buddy = PAGE_BUDDY[key]
+        main = f"""{water_open("page-hero")}
+<div class="wrap">
+<img class="buddy" src="{up}assets/img/friends/{buddy}.webp" alt="" width="260" height="160">
+<h1>{h1}</h1>
+<p>{sub}</p>
+</div>
+{water_close()}
+<div class="narrow"><article class="doc">
+{body.strip().replace("{UP}", up)}
+</article></div>"""
+
     html = f"""<!DOCTYPE html>
-<html lang="{lang}">
+<html lang="{lang}" class="no-js">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{full_title}</title>
 <meta name="description" content="{description}">
-<meta name="color-scheme" content="light dark">
-<link rel="alternate" hreflang="de" href="{alt_de}">
-<link rel="alternate" hreflang="en" href="{alt_en}">
+<meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#081a1f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{full_title}">
+<meta property="og:description" content="{description}">
+<meta property="og:image" content="{BASE_URL}assets/og.png">
+<meta property="og:url" content="{BASE_URL}{path.replace("index.html", "")}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{BASE_URL}{path.replace("index.html", "")}">
+<link rel="alternate" hreflang="de" href="{BASE_URL}{PAGES[key][0].replace("index.html", "")}">
+<link rel="alternate" hreflang="en" href="{BASE_URL}{PAGES[key][1].replace("index.html", "")}">
 <link rel="icon" type="image/png" href="{up}assets/favicon.png">
 <link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{up}assets/style.css">
+<script>document.documentElement.classList.replace("no-js","js")</script>
 </head>
 <body>
-<header class="site"><div class="wrap">
-<a class="brand" href="{href(path, 'home', lang)}"><img src="{up}assets/icon-256.png" alt="">FocusLagoon</a>
-<nav>
-{nav}
+<header class="site-head"><div class="wrap">
+<a class="brand" href="{href(path, 'home', lang)}"><img src="{up}assets/icon-256.png" alt="" width="34" height="34">FocusLagoon</a>
+<nav aria-label="{"Hauptmenü" if lang == "de" else "Main"}">
+{chr(10).join(nav_items)}
 </nav>
 </div></header>
-<main><div class="wrap">
-{body.strip()}
-</div></main>
-<footer class="site"><div class="wrap">
-<span>© 2026 FocusLagoon</span> {footer_links}
-<a class="lang" href="{other}" hreflang="{other_lang}" lang="{other_lang}">{"English" if lang == "de" else "Deutsch"}</a>
+<main>
+{main}
+</main>
+<footer class="site-foot"><div class="wrap">
+<a class="brand" href="{href(path, 'home', lang)}"><img src="{up}assets/icon-256.png" alt="" width="28" height="28">FocusLagoon</a>
+{footer_links}
+<a href="{href(path, key, other_lang)}" hreflang="{other_lang}" lang="{other_lang}">{"English" if lang == "de" else "Deutsch"}</a>
+<p class="copy">© 2026 FocusLagoon · {"Mit Liebe für ruhige Köpfe gemacht." if lang == "de" else "Made with love for calm minds."}</p>
 </div></footer>
+<script>
+(function () {{
+  var els = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) {{ els.forEach(function (e) {{ e.classList.add("in"); }}); return; }}
+  var io = new IntersectionObserver(function (entries) {{
+    entries.forEach(function (e) {{ if (e.isIntersecting) {{ e.target.classList.add("in"); io.unobserve(e.target); }} }});
+  }}, {{ rootMargin: "0px 0px -8% 0px" }});
+  els.forEach(function (e) {{ io.observe(e); }});
+}})();
+</script>
 </body>
 </html>
 """
@@ -114,50 +211,194 @@ def page(key, lang, title, description, body):
 def store_button(lang):
     if APP_STORE_URL:
         label = "Im App Store laden" if lang == "de" else "Download on the App Store"
-        return f'<a class="badge" href="{APP_STORE_URL}">{label}</a>'
-    return f'<span class="badge soon">{"Bald im App Store" if lang == "de" else "Coming soon to the App Store"}</span>'
+        return f'<a class="pebble" href="{APP_STORE_URL}">{ICON_DOWNLOAD}{label}</a>'
+    return f'<span class="pebble">{"Bald im App Store" if lang == "de" else "Coming soon to the App Store"}</span>'
 
 
-HOME = {
-    "de": f"""
-<section class="hero">
-<img class="icon" src="assets/icon-256.png" alt="App-Icon von FocusLagoon: eine Schildkröte">
-<h1>FocusLagoon</h1>
-<p class="lead">Pomodoro mit Meeresfreunden. Such dir einen Wasserfreund aus, stell den Timer und leg das Handy weg. Er schwimmt mit dir, bis die Zeit um ist.</p>
-{store_button("de")}
-</section>
-<ul class="features">
-<li><strong>Fokus mit Gesellschaft</strong><span>Ein Pomodoro-Timer mit kurzen und langen Pausen, den du mit einer Perle einstellst.</span></li>
-<li><strong>Deine eigene Lagune</strong><span>Jede Sitzung bringt Perlen für neue Freunde und Deko. Lagune, See, Fluss und Ozean.</span></li>
-<li><strong>Sperrbildschirm und Dynamic Island</strong><span>Dein Begleiter ist auch dort, während du dich konzentrierst. Dazu Widgets.</span></li>
-<li><strong>Kein Konto, keine Werbung</strong><span>Deine Daten bleiben auf deinem iPhone. Kein Tracking.</span></li>
-</ul>
-<div class="card sand">
-<h3>Lagoon Plus (optional)</h3>
-<p>Das Korallenriff mit sechs eigenen Freunden, doppelte Perlen, monatliches Perlengeschenk, tiefe Einblicke, mehr Klänge, Nachtmodus und das Perlmutt-Icon. Monatlich, jährlich (eine Woche kostenlos testen, Schüler und Studenten zahlen im ersten Jahr weniger) oder einmalig für immer.</p>
-</div>
-<p>Fragen oder Probleme? Schau auf der <a href="support.html">Support-Seite</a> vorbei.</p>
-""",
-    "en": f"""
-<section class="hero">
-<img class="icon" src="../assets/icon-256.png" alt="FocusLagoon app icon: a turtle">
-<h1>FocusLagoon</h1>
-<p class="lead">Pomodoro with sea friends. Pick a water friend, set the timer and put your phone down. It swims with you until the time is up.</p>
-{store_button("en")}
-</section>
-<ul class="features">
-<li><strong>Focus with company</strong><span>A Pomodoro timer with short and long breaks that you set by dragging a pearl.</span></li>
-<li><strong>Your own lagoon</strong><span>Every session earns pearls for new friends and decor. Lagoon, lake, river and ocean.</span></li>
-<li><strong>Lock Screen and Dynamic Island</strong><span>Your companion stays with you there while you focus. Widgets included.</span></li>
-<li><strong>No account, no ads</strong><span>Your data stays on your iPhone. No tracking.</span></li>
-</ul>
-<div class="card sand">
-<h3>Lagoon Plus (optional)</h3>
-<p>The coral reef with six friends of its own, double pearls, a monthly pearl gift, deep insights, more sounds, night mode and the mother-of-pearl icon. Monthly, yearly (try it free for a week; pupils and students pay less in the first year) or once for life.</p>
-</div>
-<p>Questions or problems? Visit the <a href="support.html">support page</a>.</p>
-""",
+AVATARS = ["turtle", "frog", "duckling", "koi", "axolotl", "kingfisher", "seaOtter", "beaver", "salmon",
+           "clownfish", "pufferfish", "octopus", "jellyfish", "seahorse", "dolphin", "whale"]
+FRIEND_NAMES = {
+    "de": {"turtle": "Schildkröte", "frog": "Frosch", "duckling": "Entenküken", "koi": "Koi", "axolotl": "Axolotl",
+           "kingfisher": "Eisvogel", "seaOtter": "Seeotter", "beaver": "Biber", "salmon": "Lachs", "clownfish": "Clownfisch",
+           "pufferfish": "Kugelfisch", "octopus": "Oktopus", "jellyfish": "Qualle", "seahorse": "Seepferdchen",
+           "dolphin": "Delfin", "whale": "Wal"},
+    "en": {"turtle": "Turtle", "frog": "Frog", "duckling": "Duckling", "koi": "Koi", "axolotl": "Axolotl",
+           "kingfisher": "Kingfisher", "seaOtter": "Sea otter", "beaver": "Beaver", "salmon": "Salmon", "clownfish": "Clownfish",
+           "pufferfish": "Pufferfish", "octopus": "Octopus", "jellyfish": "Jellyfish", "seahorse": "Seahorse",
+           "dolphin": "Dolphin", "whale": "Whale"},
 }
+
+
+def avatars(lang):
+    return "\n".join(
+        f'<img src="{{UP}}assets/img/avatars/{a}.webp" alt="{FRIEND_NAMES[lang][a]}" title="{FRIEND_NAMES[lang][a]}" width="72" height="72" loading="lazy">'
+        for a in AVATARS
+    )
+
+
+ICON_NO_ACCOUNT = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="17" r="7"/><path d="M10 40c1.5-8 7-12 14-12s12.5 4 14 12"/><path d="M8 8l32 32"/></svg>'
+ICON_NO_ADS = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="6"/><path d="M15 30l4-12 4 12m-6.5-4h5M28 18v12h3a6 6 0 0 0 0-12z"/><path d="M8 8l32 32"/></svg>'
+ICON_DEVICE = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="5" width="22" height="38" rx="6"/><path d="M24 17l-5 2.5v5c0 3.5 2.2 6 5 7.5 2.8-1.5 5-4 5-7.5v-5z"/><path d="M21.5 24.5l2 2 3.5-3.5"/></svg>'
+
+
+def home(lang):
+    de = lang == "de"
+    T = (lambda d, e: d if de else e)
+    return f"""
+{water_open("hero")}
+<div class="wrap">
+<div>
+<span class="pill"><span class="pearl"></span>{T("Pomodoro mit Meeresfreunden", "Pomodoro with sea friends")}</span>
+<h1>{T("Konzentrier dich. Mit einem Freund aus dem Meer.", "Focus. With a friend from the sea.")}</h1>
+<p class="lead">{T("Such dir einen Wasserfreund aus, stell den Timer und leg das Handy weg. Er schwimmt mit dir, bis die Zeit um ist, und zieht dann in deine Lagune.", "Pick a water friend, set the timer and put your phone down. It swims with you until the time is up, then moves into your lagoon.")}</p>
+<div class="actions">
+{store_button(lang)}
+<a class="pebble ghost" href="#so-gehts">{T("So funktioniert’s", "How it works")}</a>
+</div>
+<p class="note">{T("Kostenlos · Kein Konto · Keine Werbung", "Free · No account · No ads")}</p>
+</div>
+<div class="hero-visual">
+<div class="phone"><img src="{{UP}}assets/img/shots/focus.webp" alt="{T("Der Fokus-Bildschirm: die Schildkröte im Timer-Ring, darunter 25:00", "The focus screen: the turtle inside the timer ring, 25:00 below")}" width="640" height="1391"></div>
+<img class="buddy" src="{{UP}}assets/img/friends/turtle.webp" alt="" width="560" height="304">
+<img class="buddy b2" src="{{UP}}assets/img/friends/pufferfish.webp" alt="" width="560" height="482">
+</div>
+</div>
+{water_close()}
+
+<section id="so-gehts">
+<div class="wrap">
+<div class="section-head reveal">
+<span class="eyebrow">{T("So einfach geht’s", "Simple as that")}</span>
+<h2>{T("Fokus fühlt sich mit Gesellschaft leichter an.", "Focus is easier with company.")}</h2>
+<p class="lead">{T("Ein Pomodoro-Timer, der dich nicht antreibt, sondern begleitet.", "A Pomodoro timer that doesn’t push you. It keeps you company.")}</p>
+</div>
+<div class="steps">
+<div class="step reveal"><div class="num">1</div><h3>{T("Freund wählen", "Pick a friend")}</h3><p>{T("Schildkröte, Frosch, Wal und viele mehr. Jeder Freund hat sein eigenes Zuhause.", "Turtle, frog, whale and many more. Every friend has a home of its own.")}</p></div>
+<div class="step reveal"><div class="num">2</div><h3>{T("Perle ziehen, Handy weg", "Drag the pearl, phone down")}</h3><p>{T("Stell die Zeit mit einer Perle ein. Kurze und lange Pausen kommen von selbst.", "Set the time by dragging a pearl. Short and long breaks follow on their own.")}</p></div>
+<div class="step reveal"><div class="num">3</div><h3>{T("Lagune wachsen sehen", "Watch your lagoon grow")}</h3><p>{T("Jede Sitzung bringt Perlen für neue Freunde und Deko. Deine Lagune wird mit dir lebendig.", "Every session earns pearls for new friends and decor. Your lagoon comes alive with you.")}</p></div>
+</div>
+</div>
+</section>
+
+<section class="alt">
+<div class="wrap">
+<div class="section-head reveal">
+<span class="eyebrow">{T("Eine ganze Welt", "A whole world")}</span>
+<h2>{T("Entdecke neue Orte, während du dich konzentrierst.", "Discover new places as you focus.")}</h2>
+<p class="lead">{T("Lagune, See, Fluss und Ozean. Jeder Ort mit eigenem Wasser, Licht und Leben.", "Lagoon, lake, river and ocean. Each with its own water, light and life.")}</p>
+</div>
+</div>
+<div class="worlds">
+<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/lagoon.webp" alt="{T("Die Lagune mit Schildkröte und Deko", "The lagoon with a turtle and decor")}" width="640" height="1391" loading="lazy"></div><h3>{T("Lagune", "Lagoon")}</h3><p>{T("Wo alles anfängt", "Where it all begins")}</p></figure>
+<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/lake.webp" alt="{T("Der See mit Frosch, Entenküken und Koi", "The lake with frog, duckling and koi")}" width="640" height="1391" loading="lazy"></div><h3>{T("See", "Lake")}</h3><p>{T("Schilf, Seerosen und ein Frosch", "Reeds, water lilies and a frog")}</p></figure>
+<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/river.webp" alt="{T("Der Fluss mit Biber, Eisvogel und Wasserrad", "The river with beaver, kingfisher and water wheel")}" width="640" height="1391" loading="lazy"></div><h3>{T("Fluss", "River")}</h3><p>{T("Biber, Eisvogel und ein Wasserrad", "Beaver, kingfisher and a water wheel")}</p></figure>
+<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/ocean.webp" alt="{T("Der Ozean mit Wal, Delfin und Korallen", "The ocean with whale, dolphin and corals")}" width="640" height="1391" loading="lazy"></div><h3>{T("Ozean", "Ocean")}</h3><p>{T("Weit, blau und voller Leben", "Wide, blue and full of life")}</p></figure>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<div class="section-head reveal">
+<span class="eyebrow">{T("Deine Freunde", "Your friends")}</span>
+<h2>{T("Sie schwimmen herum, besuchen deine Deko und blinzeln dich an.", "They swim around, visit your decor and blink at you.")}</h2>
+</div>
+<div class="friends-stage reveal" aria-hidden="true">
+<img src="{{UP}}assets/img/friends/frog.webp" alt="" width="560" height="486" loading="lazy">
+<img src="{{UP}}assets/img/friends/seaotter.webp" alt="" width="560" height="288" loading="lazy">
+<img src="{{UP}}assets/img/friends/clownfish.webp" alt="" width="560" height="397" loading="lazy">
+<img src="{{UP}}assets/img/friends/whale.webp" alt="" width="560" height="312" loading="lazy">
+</div>
+<div class="avatars reveal">
+{avatars(lang)}
+</div>
+<p class="avatars-note">{T("16 Freunde zum Freischalten, jeder an seinem Ort. Weitere kommen mit Updates.", "16 friends to unlock, each in its own place. More arrive with updates.")}</p>
+</div>
+</section>
+
+<section class="alt">
+<div class="wrap">
+<div class="section-head reveal">
+<span class="eyebrow">{T("Mehr als ein Timer", "More than a timer")}</span>
+<h2>{T("Kleine Dinge, die dich dranbleiben lassen.", "Little things that keep you going.")}</h2>
+</div>
+<div class="bento">
+<div class="tile watery s4 reveal">
+<h3>{T("Auf dem Sperrbildschirm und in der Dynamic Island", "On the Lock Screen and in the Dynamic Island")}</h3>
+<p>{T("Dein Begleiter bleibt bei dir, auch wenn das Handy liegt. Dazu Widgets für Home- und Sperrbildschirm.", "Your companion stays with you even while your phone rests. Plus widgets for the Home and Lock Screen.")}</p>
+<div class="art">
+<div class="island"><img src="{{UP}}assets/img/avatars/turtle.webp" alt="" width="52" height="52"><div class="t">{T("Fokus", "Focus")}<span>{T("mit Schildkröte", "with Turtle")}</span></div><div class="time">18:42</div></div>
+<div class="widget-row">
+<div class="widget"><small>{T("Heute", "Today")}</small><b>75 min</b><div class="bar"><i></i></div><img src="{{UP}}assets/img/friends/turtle.webp" alt=""></div>
+<div class="widget"><small>{T("Serie", "Streak")}</small><b>13 {T("Tage", "days")}</b><div class="bar"><i style="width:90%"></i></div><img src="{{UP}}assets/img/friends/frog.webp" alt="" style="width:64px"></div>
+</div>
+</div>
+</div>
+<div class="tile s2 reveal">
+<h3>{T("Flaschenpost", "Messages in a bottle")}</h3>
+<p>{T("Manchmal bringt dein Begleiter eine Nachricht mit. Manche schreibt jeder Freund selbst.", "Sometimes your companion brings back a note. Some are written by each friend itself.")}</p>
+<img class="bottle" src="{{UP}}assets/img/bottle.webp" alt="" width="300" height="300" loading="lazy">
+</div>
+<div class="tile s3 reveal">
+<h3>{T("Statistik, die sich füllt", "Stats that fill up")}</h3>
+<p>{T("Ein Tagesziel wie ein kleines Becken, Serien und eine Wochenkarte zum Teilen.", "A daily goal that fills like a little tank, streaks and a week card to share.")}</p>
+<img class="week" src="{{UP}}assets/img/shots/week.webp" alt="{T("Wochenkarte: 4 Std. 20 Min. fokussiert", "Week card: 4 h 20 min of focus")}" width="640" height="1138" loading="lazy">
+</div>
+<div class="tile night s3 reveal">
+<h3>{T("Auch bei Nacht", "At night, too")}</h3>
+<p>{T("Jeder Ort hat eine Nachtversion. Ruhig für die Augen, wenn es spät wird.", "Every place has a night version. Easy on the eyes when it gets late.")}</p>
+<div class="cut-phone"><div class="phone"><img src="{{UP}}assets/img/shots/night.webp" alt="{T("Der Fluss bei Nacht", "The river at night")}" width="640" height="1391" loading="lazy"></div></div>
+</div>
+</div>
+</div>
+</section>
+
+{water_open("plus")}
+<div class="wrap">
+<div class="plus-card reveal">
+<div class="copy">
+<span class="eyebrow">Lagoon Plus</span>
+<h2>{T("Tauch tiefer ein.", "Dive deeper.")}</h2>
+<p>{T("Optional, für alle, die mehr wollen und FocusLagoon unterstützen möchten.", "Optional, for everyone who wants more and would like to support FocusLagoon.")}</p>
+<ul class="perks">
+<li><span class="pearl"></span>{T("Das Korallenriff: eine eigene Welt mit sechs Freunden", "The coral reef: a world of its own with six friends")}</li>
+<li><span class="pearl"></span>{T("Doppelte Perlen und jeden Monat ein Perlengeschenk", "Double pearls and a pearl gift every month")}</li>
+<li><span class="pearl"></span>{T("Tiefe Einblicke: wann, mit wem und woran du am besten fokussierst", "Deep insights: when, with whom and on what you focus best")}</li>
+<li><span class="pearl"></span>{T("Mehr Klänge, Nachtmodus und das Perlmutt-Icon", "More sounds, night mode and the mother-of-pearl icon")}</li>
+</ul>
+<div class="plans"><span>{T("Monatlich", "Monthly")}</span><span>{T("Jährlich · 1 Woche gratis", "Yearly · 1 week free")}</span><span>{T("Schüler & Studenten", "Pupils & students")}</span><span>{T("Einmal für immer", "Once for life")}</span></div>
+</div>
+<div class="pic" role="img" aria-label="{T("Das Korallenriff mit seinen Bewohnern", "The coral reef with its residents")}"></div>
+</div>
+</div>
+{water_close()}
+
+<section>
+<div class="wrap">
+<div class="section-head reveal">
+<span class="eyebrow">{T("Versprochen", "Promise")}</span>
+<h2>{T("Deine Daten bleiben bei dir.", "Your data stays with you.")}</h2>
+</div>
+<div class="promise">
+<div class="reveal">{ICON_NO_ACCOUNT}<h3>{T("Kein Konto", "No account")}</h3><p>{T("Einfach öffnen und loslegen. Keine Anmeldung, keine E-Mail.", "Just open it and start. No sign-up, no email.")}</p></div>
+<div class="reveal">{ICON_NO_ADS}<h3>{T("Keine Werbung", "No ads")}</h3><p>{T("Nichts, was dich ablenkt. Kein Tracking über andere Apps.", "Nothing to distract you. No tracking across other apps.")}</p></div>
+<div class="reveal">{ICON_DEVICE}<h3>{T("Auf deinem iPhone", "On your iPhone")}</h3><p>{T("Fortschritt und Aufgaben bleiben auf dem Gerät und in deiner iCloud.", "Progress and tasks stay on your device and in your own iCloud.")}</p></div>
+</div>
+<p class="center" style="text-align:center;margin-top:28px"><a href="{{UP}}{PAGES["privacy"][0 if de else 1]}">{T("Zur Datenschutzerklärung", "Read the privacy policy")}</a></p>
+</div>
+</section>
+
+{water_open("final")}
+<div class="wrap reveal">
+<img class="icon" src="{{UP}}assets/icon-256.png" alt="" width="116" height="116">
+<h2>{T("Bereit für deine erste Sitzung?", "Ready for your first session?")}</h2>
+<p class="lead">{T("Dein erster Freund wartet schon in der Lagune.", "Your first friend is already waiting in the lagoon.")}</p>
+{store_button(lang)}
+</div>
+{water_close()}
+"""
+
+
+HOME = {"de": home("de"), "en": home("en")}
 
 # ---------------------------------------------------------------------------
 # Privacy
@@ -353,15 +594,17 @@ TERMS = {
 SUPPORT = {
     "de": f"""
 <h1>Support</h1>
-<p class="lead">Etwas klappt nicht, oder du hast eine Idee? Schreib mir, ich lese jede Nachricht.</p>
-<div class="card">
-<p><strong>E-Mail:</strong> {email_link()}</p>
-<p class="stand">Hilfreich: dein iPhone-Modell, die iOS-Version und die App-Version (Einstellungen in FocusLagoon, ganz unten).</p>
+<div class="contact">
+<img class="avatar" src="{{UP}}assets/img/avatars/seaOtter.webp" alt="" width="66" height="66">
+<div><b>Schreib mir einfach.</b><span>Ich lese jede Nachricht und antworte meist innerhalb von ein, zwei Tagen.</span></div>
+<a class="pebble" href="mailto:{OWNER.get('email') or ''}">{ICON_MAIL}E-Mail schreiben</a>
 </div>
+<p>Adresse: {email_link()}. Hilfreich sind dein iPhone-Modell, die iOS-Version und die App-Version (in FocusLagoon unter Einstellungen, ganz unten).</p>
 <h2>Häufige Fragen</h2>
 <details><summary>Wie stelle ich meine Käufe wieder her?</summary><p>Öffne in FocusLagoon die Einstellungen und tippe auf „Käufe wiederherstellen“. Du musst mit demselben Apple Account angemeldet sein, mit dem du gekauft hast.</p></details>
 <details><summary>Wie kündige ich Lagoon Plus?</summary><p>In FocusLagoon unter Einstellungen → Abo verwalten, oder in den iPhone-Einstellungen: dein Name → Abonnements → FocusLagoon. Plus bleibt bis zum Ende des bezahlten Zeitraums aktiv.</p></details>
 <details><summary>Wie bekomme ich mein Geld zurück?</summary><p>Erstattungen laufen über Apple, nicht über uns: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p></details>
+<details><summary>Was ist das Angebot für Schüler und Studenten?</summary><p>Das Jahresabo mit einem günstigeren Preis im ersten Jahr, danach gilt der normale Jahrespreis. Wir verlangen keinen Nachweis und vertrauen dir.</p></details>
 <details><summary>Ich habe ein neues iPhone. Wie kommt mein Fortschritt mit?</summary><p>Schalte vorher in FocusLagoon unter Einstellungen die iCloud-Sicherung ein. Auf dem neuen Gerät mit demselben Apple Account kommt dein Fortschritt dann von selbst zurück.</p></details>
 <details><summary>Ich bekomme keine Erinnerungen.</summary><p>Prüfe in den iPhone-Einstellungen unter Mitteilungen → FocusLagoon, ob Mitteilungen erlaubt sind, und ob ein Fokus-Modus sie gerade stummschaltet.</p></details>
 <details><summary>Kann ich Perlen kaufen?</summary><p>Nein. Perlen verdienst du nur durch Fokussitzungen. Plus-Mitglieder bekommen doppelte Perlen und einmal im Monat ein Perlengeschenk.</p></details>
@@ -369,15 +612,17 @@ SUPPORT = {
 """,
     "en": f"""
 <h1>Support</h1>
-<p class="lead">Something not working, or got an idea? Write to me, I read every message.</p>
-<div class="card">
-<p><strong>Email:</strong> {email_link()}</p>
-<p class="stand">Helpful: your iPhone model, iOS version and app version (FocusLagoon Settings, at the bottom).</p>
+<div class="contact">
+<img class="avatar" src="{{UP}}assets/img/avatars/seaOtter.webp" alt="" width="66" height="66">
+<div><b>Just write to me.</b><span>I read every message and usually reply within a day or two.</span></div>
+<a class="pebble" href="mailto:{OWNER.get('email') or ''}">{ICON_MAIL}Send an email</a>
 </div>
+<p>Address: {email_link()}. Helpful: your iPhone model, iOS version and app version (in FocusLagoon Settings, at the bottom).</p>
 <h2>Frequently asked questions</h2>
 <details><summary>How do I restore my purchases?</summary><p>Open Settings in FocusLagoon and tap "Restore Purchases". Make sure you're signed in with the Apple Account you bought with.</p></details>
 <details><summary>How do I cancel Lagoon Plus?</summary><p>In FocusLagoon under Settings → Manage Subscription, or in the iPhone Settings app: your name → Subscriptions → FocusLagoon. Plus stays active until the end of the paid period.</p></details>
 <details><summary>How do I get a refund?</summary><p>Refunds are handled by Apple, not by us: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p></details>
+<details><summary>What is the offer for pupils and students?</summary><p>The yearly plan with a lower price for the first year, then the regular yearly price. We don't ask for proof; we trust you.</p></details>
 <details><summary>I got a new iPhone. How do I move my progress?</summary><p>Turn on iCloud Backup in FocusLagoon Settings first. On the new device, signed in to the same Apple Account, your progress comes back by itself.</p></details>
 <details><summary>I don't get reminders.</summary><p>In the iPhone Settings app, check Notifications → FocusLagoon, and whether a Focus mode is silencing them.</p></details>
 <details><summary>Can I buy pearls?</summary><p>No. Pearls are earned only through focus sessions. Plus members get double pearls and a monthly pearl gift.</p></details>
@@ -385,9 +630,6 @@ SUPPORT = {
 """,
 }
 
-# ---------------------------------------------------------------------------
-# Imprint
-# ---------------------------------------------------------------------------
 IMPRINT = {
     "de": f"""
 <h1>Impressum</h1>
@@ -419,6 +661,7 @@ META = {
     "imprint": {"de": ("Impressum", "Impressum von FocusLagoon."), "en": ("Imprint", "Imprint of FocusLagoon.")},
 }
 
+
 CONTENT = {"home": HOME, "privacy": PRIVACY, "terms": TERMS, "support": SUPPORT, "imprint": IMPRINT}
 
 if __name__ == "__main__":
@@ -427,4 +670,4 @@ if __name__ == "__main__":
             title, desc = META[key][lang]
             page(key, lang, title, desc, texts[lang])
     missing = [k for k, val in OWNER.items() if not val]
-    print("built", sum(2 for _ in CONTENT), "pages; placeholders left:", ", ".join(missing) or "none")
+    print("built", 2 * len(CONTENT), "pages; placeholders left:", ", ".join(missing) or "none")
