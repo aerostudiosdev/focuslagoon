@@ -62,6 +62,8 @@ def href(from_path, key, lang):
 
 
 BASE_URL = "https://aerostudiosdev.github.io/focuslagoon/"
+import hashlib
+CSS_VERSION = hashlib.md5((ROOT / "assets/style.css").read_bytes()).hexdigest()[:8]
 
 # Which friend floats above which text page.
 PAGE_BUDDY = {"privacy": "turtle", "terms": "whale", "support": "seaotter", "imprint": "penguin"}
@@ -168,7 +170,7 @@ def page(key, lang, title, description, body):
 <link rel="alternate" hreflang="en" href="{BASE_URL}{PAGES[key][1].replace("index.html", "")}">
 <link rel="icon" type="image/png" href="{up}assets/favicon.png">
 <link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
-<link rel="stylesheet" href="{up}assets/style.css">
+<link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">
 <script>document.documentElement.classList.replace("no-js","js")</script>
 </head>
 <body>
