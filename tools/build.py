@@ -57,6 +57,7 @@ def href(from_path, key, lang):
 BASE_URL = "https://aerostudiosdev.github.io/focuslagoon/"
 import hashlib
 CSS_VERSION = hashlib.md5((ROOT / "assets/style.css").read_bytes()).hexdigest()[:8]
+JS_VERSION = hashlib.md5((ROOT / "assets/site.js").read_bytes()).hexdigest()[:8]
 
 # Which friend floats above which text page.
 PAGE_BUDDY = {"privacy": "turtle", "terms": "whale", "support": "seaotter", "imprint": "penguin"}
@@ -84,15 +85,24 @@ def bubbles(n=14, seed=7):
     return f'<div class="bubbles" aria-hidden="true">{"".join(spans)}</div>'
 
 
-FLOOR = """<div class="floor" aria-hidden="true"><svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+WEED = '<svg class="weed {cls}" viewBox="0 0 40 120" style="--d:{d}s;--h:{h}px"><path d="M20 120C6 96 31 80 18 56 8 36 27 22 20 0c13 24-4 38 6 58 11 23-13 38-2 62z"/></svg>'
+WEEDS = "".join(
+    WEED.format(cls=c, d=d, h=h)
+    for c, d, h in [("w1", 7, 120), ("w2", 9, 84), ("w3", 8, 104), ("w4", 10, 70), ("w5", 7.5, 96)]
+)
+FLOOR = f"""<div class="floor" aria-hidden="true">{WEEDS}<svg class="sand" viewBox="0 0 1440 120" preserveAspectRatio="none">
 <path class="f1" d="M0 64c120-26 260-34 420-16s300 34 470 22 330-46 550-30v100H0z"/>
 <path class="f2" d="M0 84c160-22 330-26 520-10s340 24 520 12 260-26 400-18v52H0z"/>
 <path class="f3" d="M0 104c200-12 420-14 640-6s420 12 560 6 180-8 240-6v22H0z"/>
 </svg></div>"""
 
 
-def water_open(cls):
-    return f'<div class="water {cls}">{bubbles()}'
+def swimmer(friend, cls):
+    return f'<div class="swimmer {cls}" aria-hidden="true"><img src="{{UP}}assets/img/friends/{friend}.webp" alt="" loading="lazy"></div>'
+
+
+def water_open(cls, extra=""):
+    return f'<div class="water {cls}">{bubbles()}{extra}'
 
 
 def water_close():
@@ -166,8 +176,9 @@ def page(key, lang, title, description, body):
 <link rel="alternate" hreflang="en" href="{BASE_URL}{PAGES[key][1].replace("index.html", "")}">
 <link rel="icon" type="image/png" href="{up}assets/favicon.png">
 <link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
+<link rel="preload" href="{up}assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">
-<script>document.documentElement.classList.replace("no-js","js")</script>
+<script>document.documentElement.classList.replace("no-js","js");setTimeout(function(){{if(!window.__lagoon)document.documentElement.classList.remove("js")}},2500)</script>
 </head>
 <body>
 <header class="site-head"><div class="wrap">
@@ -185,25 +196,7 @@ def page(key, lang, title, description, body):
 <a href="{href(path, key, other_lang)}" hreflang="{other_lang}" lang="{other_lang}">{"English" if lang == "de" else "Deutsch"}</a>
 <p class="copy">© 2026 FocusLagoon · {"Mit Liebe für ruhige Köpfe gemacht." if lang == "de" else "Made with love for calm minds."}</p>
 </div></footer>
-<script>
-document.querySelectorAll("a.mail").forEach(function (a) {{
-  var r = function (x) {{ return x.split("").reverse().join(""); }};
-  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
-  a.href = "mailto:" + e; a.textContent = e;
-}});
-(function () {{
-  var m = document.querySelector("a.mail");
-  document.querySelectorAll(".mailbtn").forEach(function (b) {{ if (m) b.href = m.href; else b.style.display = "none"; }});
-}})();
-(function () {{
-  var els = document.querySelectorAll(".reveal");
-  if (!("IntersectionObserver" in window)) {{ els.forEach(function (e) {{ e.classList.add("in"); }}); return; }}
-  var io = new IntersectionObserver(function (entries) {{
-    entries.forEach(function (e) {{ if (e.isIntersecting) {{ e.target.classList.add("in"); io.unobserve(e.target); }} }});
-  }}, {{ rootMargin: "0px 0px -8% 0px" }});
-  els.forEach(function (e) {{ io.observe(e); }});
-}})();
-</script>
+<script src="{up}assets/site.js?v={JS_VERSION}" defer></script>
 </body>
 </html>
 """
@@ -238,7 +231,7 @@ FRIEND_NAMES = {
 
 def avatars(lang):
     return "\n".join(
-        f'<img src="{{UP}}assets/img/avatars/{a}.webp" alt="{FRIEND_NAMES[lang][a]}" title="{FRIEND_NAMES[lang][a]}" width="72" height="72" loading="lazy">'
+        f'<img src="{{UP}}assets/img/avatars/{a}.webp" alt="{FRIEND_NAMES[lang][a]}" title="{FRIEND_NAMES[lang][a]}" width="72" height="72" loading="lazy" class="reveal pop">'
         for a in AVATARS
     )
 
@@ -252,7 +245,7 @@ def home(lang):
     de = lang == "de"
     T = (lambda d, e: d if de else e)
     return f"""
-{water_open("hero")}
+{water_open("hero", swimmer("whale", "far"))}
 <div class="wrap">
 <div>
 <span class="pill"><span class="pearl"></span>{T("Pomodoro mit Meeresfreunden", "Pomodoro with sea friends")}</span>
@@ -309,13 +302,13 @@ def home(lang):
 <span class="eyebrow">{T("Deine Freunde", "Your friends")}</span>
 <h2>{T("Sie schwimmen herum, besuchen deine Deko und blinzeln dich an.", "They swim around, visit your decor and blink at you.")}</h2>
 </div>
-<div class="friends-stage reveal" aria-hidden="true">
-<img src="{{UP}}assets/img/friends/frog.webp" alt="" width="560" height="486" loading="lazy">
-<img src="{{UP}}assets/img/friends/seaotter.webp" alt="" width="560" height="288" loading="lazy">
-<img src="{{UP}}assets/img/friends/clownfish.webp" alt="" width="560" height="397" loading="lazy">
-<img src="{{UP}}assets/img/friends/whale.webp" alt="" width="560" height="312" loading="lazy">
+<div class="friends-stage" aria-hidden="true">
+<img src="{{UP}}assets/img/friends/frog.webp" alt="" width="560" height="486" loading="lazy" class="reveal">
+<img src="{{UP}}assets/img/friends/seaotter.webp" alt="" width="560" height="288" loading="lazy" class="reveal">
+<img src="{{UP}}assets/img/friends/clownfish.webp" alt="" width="560" height="397" loading="lazy" class="reveal">
+<img src="{{UP}}assets/img/friends/whale.webp" alt="" width="560" height="312" loading="lazy" class="reveal">
 </div>
-<div class="avatars reveal">
+<div class="avatars">
 {avatars(lang)}
 </div>
 <p class="avatars-note">{T("16 Freunde zum Freischalten, jeder an seinem Ort. Weitere kommen mit Updates.", "16 friends to unlock, each in its own place. More arrive with updates.")}</p>
@@ -359,7 +352,7 @@ def home(lang):
 </div>
 </section>
 
-{water_open("plus")}
+{water_open("plus", swimmer("pufferfish", "far slow"))}
 <div class="wrap">
 <div class="plus-card reveal">
 <div class="copy">
@@ -394,7 +387,7 @@ def home(lang):
 </div>
 </section>
 
-{water_open("final")}
+{water_open("final", swimmer("clownfish", "near") + swimmer("turtle", "back"))}
 <div class="wrap reveal">
 <img class="icon" src="{{UP}}assets/icon-256.png" alt="" width="116" height="116">
 <h2>{T("Bereit für deine erste Sitzung?", "Ready for your first session?")}</h2>
@@ -659,7 +652,42 @@ META = {
 
 CONTENT = {"home": HOME, "privacy": PRIVACY, "terms": TERMS, "support": SUPPORT, "imprint": IMPRINT}
 
+def not_found():
+    base = "/focuslagoon/"
+    html = f"""<!DOCTYPE html>
+<html lang="de" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nicht gefunden – FocusLagoon</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="{base}assets/favicon.png">
+<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}">
+<script>document.documentElement.classList.replace("no-js","js");setTimeout(function(){{if(!window.__lagoon)document.documentElement.classList.remove("js")}},2500)</script>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="{base}"><img src="{base}assets/icon-256.png" alt="" width="34" height="34">FocusLagoon</a>
+</div></header>
+<main>
+{water_open("page-hero lost")}
+<div class="wrap">
+<img class="buddy" src="{base}assets/img/friends/pufferfish.webp" alt="" width="260" height="224">
+<h1>Hier schwimmt nichts.</h1>
+<p>Diese Seite gibt es nicht. · This page doesn’t exist.</p>
+<p class="actions"><a class="pebble" href="{base}">Zur Startseite</a> <a class="pebble ghost" href="{base}en/">Home (English)</a></p>
+</div>
+{water_close()}
+</main>
+<script src="{base}assets/site.js?v={JS_VERSION}" defer></script>
+</body>
+</html>
+"""
+    (ROOT / "404.html").write_text(html, encoding="utf-8")
+
+
 if __name__ == "__main__":
+    not_found()
     for key, texts in CONTENT.items():
         for lang in ("de", "en"):
             title, desc = META[key][lang]

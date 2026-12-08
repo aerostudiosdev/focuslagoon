@@ -19,8 +19,9 @@
 <link rel="alternate" hreflang="en" href="https://aerostudiosdev.github.io/focuslagoon/en/imprint.html">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/style.css?v=b91f0cca">
-<script>document.documentElement.classList.replace("no-js","js")</script>
+<link rel="preload" href="../assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=bcc8853a">
+<script>document.documentElement.classList.replace("no-js","js");setTimeout(function(){if(!window.__lagoon)document.documentElement.classList.remove("js")},2500)</script>
 </head>
 <body>
 <header class="site-head"><div class="wrap">
@@ -39,7 +40,7 @@
 <h1>Imprint</h1>
 <p>Who is behind FocusLagoon.</p>
 </div>
-<div class="floor" aria-hidden="true"><svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+<div class="floor" aria-hidden="true"><svg class="weed w1" viewBox="0 0 40 120" style="--d:7s;--h:120px"><path d="M20 120C6 96 31 80 18 56 8 36 27 22 20 0c13 24-4 38 6 58 11 23-13 38-2 62z"/></svg><svg class="weed w2" viewBox="0 0 40 120" style="--d:9s;--h:84px"><path d="M20 120C6 96 31 80 18 56 8 36 27 22 20 0c13 24-4 38 6 58 11 23-13 38-2 62z"/></svg><svg class="weed w3" viewBox="0 0 40 120" style="--d:8s;--h:104px"><path d="M20 120C6 96 31 80 18 56 8 36 27 22 20 0c13 24-4 38 6 58 11 23-13 38-2 62z"/></svg><svg class="weed w4" viewBox="0 0 40 120" style="--d:10s;--h:70px"><path d="M20 120C6 96 31 80 18 56 8 36 27 22 20 0c13 24-4 38 6 58 11 23-13 38-2 62z"/></svg><svg class="weed w5" viewBox="0 0 40 120" style="--d:7.5s;--h:96px"><path d="M20 120C6 96 31 80 18 56 8 36 27 22 20 0c13 24-4 38 6 58 11 23-13 38-2 62z"/></svg><svg class="sand" viewBox="0 0 1440 120" preserveAspectRatio="none">
 <path class="f1" d="M0 64c120-26 260-34 420-16s300 34 470 22 330-46 550-30v100H0z"/>
 <path class="f2" d="M0 84c160-22 330-26 520-10s340 24 520 12 260-26 400-18v52H0z"/>
 <path class="f3" d="M0 104c200-12 420-14 640-6s420 12 560 6 180-8 240-6v22H0z"/>
@@ -57,24 +58,6 @@
 <a href="../impressum.html" hreflang="de" lang="de">Deutsch</a>
 <p class="copy">© 2026 FocusLagoon · Made with love for calm minds.</p>
 </div></footer>
-<script>
-document.querySelectorAll("a.mail").forEach(function (a) {
-  var r = function (x) { return x.split("").reverse().join(""); };
-  var e = r(a.dataset.u) + "@" + r(a.dataset.d);
-  a.href = "mailto:" + e; a.textContent = e;
-});
-(function () {
-  var m = document.querySelector("a.mail");
-  document.querySelectorAll(".mailbtn").forEach(function (b) { if (m) b.href = m.href; else b.style.display = "none"; });
-})();
-(function () {
-  var els = document.querySelectorAll(".reveal");
-  if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px -8% 0px" });
-  els.forEach(function (e) { io.observe(e); });
-})();
-</script>
+<script src="../assets/site.js?v=2dc2e189" defer></script>
 </body>
 </html>
