@@ -16,6 +16,7 @@ OWNER = {
     "email": "kaiserv54@gmail.com",  # contact address; written into the pages obfuscated, put together by a script
 }
 UPDATED = {"de": "7. Dezember 2026", "en": "7 December 2026"}
+PRIVACY_UPDATED = {"de": "15. Dezember 2026", "en": "15 December 2026"}
 APP_STORE_URL = None  # e.g. "https://apps.apple.com/app/id1234567890"
 
 
@@ -406,7 +407,7 @@ HOME = {"de": home("de"), "en": home("en")}
 PRIVACY = {
     "de": f"""
 <h1>Datenschutzerklärung</h1>
-<p class="stand">Stand: {UPDATED["de"]}</p>
+<p class="stand">Stand: {PRIVACY_UPDATED["de"]}</p>
 <p class="lead">FocusLagoon ist ein Fokus-Timer. Er ist so gebaut, dass deine Daten bei dir bleiben: kein Konto, keine Werbung, kein Tracking.</p>
 
 <h2>Verantwortlicher</h2>
@@ -427,13 +428,8 @@ PRIVACY = {
 <h2>Mitteilungen, Widgets und Live-Aktivitäten</h2>
 <p>Erinnerungen und Hinweise zum Sitzungsende werden lokal auf deinem Gerät geplant; es ist kein Push-Server beteiligt. Widget und Live-Aktivität zeigen Daten aus der App an, die nur zwischen der App und ihrem Widget auf deinem Gerät geteilt werden.</p>
 
-<h2>Anonyme Nutzungsstatistik (TelemetryDeck)</h2>
-<p>Damit wir sehen, welche Funktionen helfen und ob Menschen wiederkommen, sendet die App anonyme Nutzungsereignisse an TelemetryDeck (TelemetryDeck GmbH, Deutschland), zum Beispiel „eine 25-minütige Fokussitzung wurde beendet“ oder „eine Deko wurde gekauft“. Jedes Ereignis enthält App-Version, iOS-Version, Gerätemodell, Sprache, Region und Zeitzone sowie eine zufällige Kennung, die die App nur dafür erzeugt. Diese Kennung ist weder mit deinem Apple Account noch mit einer Kennung deines Geräts verbunden, und TelemetryDeck hasht sie vor dem Speichern noch einmal. Aufgabennamen oder andere Eingaben sind nie enthalten.</p>
-<p>Du kannst das jederzeit unter Einstellungen → Datenschutz → Anonyme Statistik ausschalten; dann werden die zufällige Kennung und noch nicht gesendete Ereignisse von deinem Gerät gelöscht. Rechtsgrundlage ist unser berechtigtes Interesse an der Verbesserung der App (Art. 6 Abs. 1 lit. f DSGVO). <a href="https://telemetrydeck.com/privacy/">Datenschutzerklärung von TelemetryDeck</a>.</p>
-
-<h2>Absturzberichte (Sentry)</h2>
-<p>Stürzt die App ab, sendet sie einen Absturzbericht an Sentry (Functional Software, Inc., USA), damit wir den Fehler finden und beheben können. Der Bericht enthält, was abgestürzt ist und an welcher Stelle im Programmcode, dazu App-Version, iOS-Version und Gerätemodell. Er enthält keine Nutzerkennung, keine Bildschirmfotos, keine Aufgabentexte und keinen Namen. Deine IP-Adresse wird beim Senden technisch übermittelt, aber nicht gespeichert.</p>
-<p>Absturzberichte hängen am selben Schalter wie die anonyme Statistik: Schaltest du sie aus, werden auch keine Absturzberichte gesendet. Rechtsgrundlage ist unser berechtigtes Interesse an einer fehlerfreien App (Art. 6 Abs. 1 lit. f DSGVO). Die Übermittlung in die USA stützt sich auf das EU-US Data Privacy Framework beziehungsweise die EU-Standardvertragsklauseln. <a href="https://sentry.io/privacy/">Datenschutzerklärung von Sentry</a>.</p>
+<h2>Keine Nutzungsstatistik, keine Absturzberichte</h2>
+<p>Die App sendet derzeit weder Nutzungsstatistik noch Absturzberichte. Führt eine spätere Version so etwas ein, steht es vorher hier: welcher Dienst, welche Daten und mit welchem Schalter du es in der App ausschaltest.</p>
 
 <h2>Kein Tracking, keine Werbung</h2>
 <p>FocusLagoon enthält keine Werbung und kein Tracking. Nichts wird genutzt, um dich über andere Apps oder Websites hinweg zu verfolgen, und es werden keine Daten an Werbende oder Datenhändler weitergegeben oder verkauft.</p>
@@ -456,7 +452,7 @@ PRIVACY = {
 """,
     "en": f"""
 <h1>Privacy Policy</h1>
-<p class="stand">Last updated: {UPDATED["en"]}</p>
+<p class="stand">Last updated: {PRIVACY_UPDATED["en"]}</p>
 <p class="lead">FocusLagoon is a focus timer. It is built so that your data stays with you: no account, no ads, no tracking.</p>
 
 <h2>Who is responsible</h2>
@@ -477,13 +473,8 @@ PRIVACY = {
 <h2>Notifications, widgets and Live Activities</h2>
 <p>Reminders and "session finished" notifications are scheduled locally on your device; no push server is involved. The widget and the Live Activity show data from the app, shared only between the app and its widget on your device.</p>
 
-<h2>Anonymous usage statistics (TelemetryDeck)</h2>
-<p>To learn which features help and whether people come back, the app sends anonymous usage events to TelemetryDeck (TelemetryDeck GmbH, Germany), for example "a 25-minute focus session was completed" or "a decoration was bought". Each event carries the app version, iOS version, device model, language, region and time zone, and a random ID the app creates only for this purpose. That ID is not linked to your Apple Account or to any identifier of your device, and TelemetryDeck hashes it again before storing it. Events never contain task names or anything else you type.</p>
-<p>You can turn this off at any time in Settings → Privacy → Anonymous Statistics; the random ID and any events not yet sent are then deleted from your device. Legal basis: our legitimate interest in improving the app (Art. 6(1)(f) GDPR). <a href="https://telemetrydeck.com/privacy/">TelemetryDeck's privacy policy</a>.</p>
-
-<h2>Crash reports (Sentry)</h2>
-<p>If the app crashes, it sends a crash report to Sentry (Functional Software, Inc., USA) so we can find and fix the bug. The report says what crashed and where in the code, plus the app version, iOS version and device model. It contains no user ID, no screenshots, no task texts and no name. Your IP address is transmitted technically when sending, but not stored.</p>
-<p>Crash reports use the same switch as the anonymous statistics: turn that off and no crash reports are sent either. Legal basis: our legitimate interest in an app that works (Art. 6(1)(f) GDPR). Transfers to the USA rely on the EU-US Data Privacy Framework or the EU Standard Contractual Clauses. <a href="https://sentry.io/privacy/">Sentry's privacy policy</a>.</p>
+<h2>No usage statistics, no crash reports</h2>
+<p>The app currently sends neither usage statistics nor crash reports. If a later version adds them, this page will say so first: which service, which data, and the switch in the app that turns it off.</p>
 
 <h2>No tracking, no ads</h2>
 <p>FocusLagoon contains no advertising and no tracking. Nothing is used to follow you across other apps or websites, and no data is shared with or sold to advertisers or data brokers.</p>
