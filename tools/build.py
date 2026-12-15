@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # ---------------------------------------------------------------------------
 OWNER = {
     "name": None,   # full name (or company with legal form), shown only in the imprint
-    "email": None,  # contact address; written into the pages obfuscated, put together by a script
+    "email": "kaiserv54@gmail.com",  # contact address; written into the pages obfuscated, put together by a script
 }
 UPDATED = {"de": "7. Dezember 2026", "en": "7 December 2026"}
 APP_STORE_URL = None  # e.g. "https://apps.apple.com/app/id1234567890"
