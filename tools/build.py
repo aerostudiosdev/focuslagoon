@@ -4,6 +4,7 @@
 Edit the values in OWNER and the texts below, then run:  python3 tools/build.py
 The HTML files in the repository root and in en/ are generated; don't edit them by hand.
 """
+import html
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,16 +14,24 @@ ROOT = Path(__file__).resolve().parent.parent
 # ---------------------------------------------------------------------------
 OWNER = {
     "name": "Enzo Kaiser",   # full name (or company with legal form), shown only in the imprint
+    # Postal address for the imprint (§ 5 DDG asks for one), one entry per line, e.g. ["Musterstraße 1", "12345 Musterstadt"].
+    # Empty on purpose for now: nothing is shown until it is filled in. A business address service works too.
+    # This repository is public, so whatever goes here can be read on GitHub, history included.
+    "address": [],
     "email": "kaiserv54@gmail.com",  # contact address; written into the pages obfuscated, put together by a script
 }
 UPDATED = {"de": "7. Dezember 2026", "en": "7 December 2026"}
-PRIVACY_UPDATED = {"de": "15. Dezember 2026", "en": "15 December 2026"}
+PRIVACY_UPDATED = {"de": "16. Dezember 2026", "en": "16 December 2026"}
 APP_STORE_URL = None  # e.g. "https://apps.apple.com/app/id1234567890"
 
 
 def v(key, label):
     val = OWNER.get(key)
     return val if val else f'<mark class="todo">[{label}]</mark>'
+
+
+def address_lines():
+    return "".join(f"{html.escape(line)}<br>" for line in OWNER.get("address") or [])
 
 
 def email_link():
@@ -428,6 +437,10 @@ PRIVACY = {
 <h2>Mitteilungen, Widgets und Live-Aktivitäten</h2>
 <p>Erinnerungen und Hinweise zum Sitzungsende werden lokal auf deinem Gerät geplant; es ist kein Push-Server beteiligt. Widget und Live-Aktivität zeigen Daten aus der App an, die nur zwischen der App und ihrem Widget auf deinem Gerät geteilt werden.</p>
 
+<h2>Apps schlafen lassen (Bildschirmzeit)</h2>
+<p>Wenn du möchtest, legt FocusLagoon während einer Fokussitzung Apps schlafen, die du auswählst. Dafür nutzt die App Apples Bildschirmzeit-Schnittstelle (Family Controls) und fragt dich vorher um Erlaubnis. Die Apps wählst du in Apples eigener Liste aus. FocusLagoon bekommt davon nur Kennungen, die allein Apple lesen kann: Welche Apps, Kategorien oder Websites du gewählt hast, erfährt die App nie, und wie lange du welche App nutzt, sieht sie auch nicht. Deine Auswahl bleibt auf deinem Gerät. Sie wird nicht an uns gesendet und nicht in die iCloud-Sicherung der App übernommen.</p>
+<p>Tippst du auf dem Bildschirm einer schlafenden App auf „Zurück zur Lagune“, merkt sich die App nur den Zeitpunkt, damit deine Statistik zeigen kann, wie oft du widerstanden hast. Um welche App es ging, weiß sie nicht. Du kannst das jederzeit in der App ausschalten (Einstellungen → Apps schlafen lassen) und die Erlaubnis in den iOS-Einstellungen unter Bildschirmzeit wieder entziehen.</p>
+
 <h2>Keine Nutzungsstatistik, keine Absturzberichte</h2>
 <p>Die App sendet derzeit weder Nutzungsstatistik noch Absturzberichte. Führt eine spätere Version so etwas ein, steht es vorher hier: welcher Dienst, welche Daten und mit welchem Schalter du es in der App ausschaltest.</p>
 
@@ -472,6 +485,10 @@ PRIVACY = {
 
 <h2>Notifications, widgets and Live Activities</h2>
 <p>Reminders and "session finished" notifications are scheduled locally on your device; no push server is involved. The widget and the Live Activity show data from the app, shared only between the app and its widget on your device.</p>
+
+<h2>Letting apps sleep (Screen Time)</h2>
+<p>If you want, FocusLagoon puts apps you choose to sleep during a focus session. For this, the app uses Apple's Screen Time interface (Family Controls) and asks for your permission first. You choose the apps in Apple's own list. FocusLagoon only receives identifiers that Apple alone can read: it never learns which apps, categories or websites you chose, and it doesn't see how long you use any app either. Your choice stays on your device. It is not sent to us and is not included in the app's iCloud Backup.</p>
+<p>If you tap "Back to the lagoon" on the screen a sleeping app shows, the app only notes the time, so your stats can show how often you resisted. It doesn't know which app it was. You can turn this off in the app at any time (Settings → Let apps sleep) and withdraw the permission in iOS Settings under Screen Time.</p>
 
 <h2>No usage statistics, no crash reports</h2>
 <p>The app currently sends neither usage statistics nor crash reports. If a later version adds them, this page will say so first: which service, which data, and the switch in the app that turns it off.</p>
@@ -624,11 +641,11 @@ SUPPORT = {
 IMPRINT = {
     "de": f"""
 <h1>Impressum</h1>
-<p>Angaben gemäß § 5 DDG:<br>{v("name", "VOR- UND NACHNAME")}<br>E-Mail: {email_link()}</p>
+<p>Angaben gemäß § 5 DDG:<br>{v("name", "VOR- UND NACHNAME")}<br>{address_lines()}E-Mail: {email_link()}</p>
 """,
     "en": f"""
 <h1>Imprint</h1>
-<p>Information according to § 5 DDG (German law):<br>{v("name", "FULL NAME")}<br>Email: {email_link()}</p>
+<p>Information according to § 5 DDG (German law):<br>{v("name", "FULL NAME")}<br>{address_lines()}Email: {email_link()}</p>
 """,
 }
 
@@ -684,4 +701,4 @@ if __name__ == "__main__":
             title, desc = META[key][lang]
             page(key, lang, title, desc, texts[lang])
     missing = [k for k, val in OWNER.items() if not val]
-    print("built", 2 * len(CONTENT), "pages; placeholders left:", ", ".join(missing) or "none")
+    print("built", 2 * len(CONTENT), "pages; still empty:", ", ".join(missing) or "nothing")
