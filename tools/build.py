@@ -388,7 +388,7 @@ def home(lang):
 <li><span class="pearl"></span>{T("Das Korallenriff: eine eigene Welt mit sechs Freunden", "The coral reef: a world of its own with six friends")}</li>
 <li><span class="pearl"></span>{T("Doppelte Perlen und jeden Monat ein Perlengeschenk", "Double pearls and a pearl gift every month")}</li>
 <li><span class="pearl"></span>{T("Tiefe Einblicke: wann, mit wem und woran du am besten fokussierst", "Deep insights: when, with whom and on what you focus best")}</li>
-<li><span class="pearl"></span>{T("Mehr Klänge, Nachtmodus und das Perlmutt-Icon", "More sounds, night mode and the mother-of-pearl icon")}</li>
+<li><span class="pearl"></span>{T("Mehr Klänge, Nachtmodus, das Perlmutt-Icon und die Sandbank-Leiste fürs iPhone", "More sounds, night mode, the mother-of-pearl icon and the Sandbank tab bar on iPhone")}</li>
 </ul>
 <div class="plans"><span>{T("Monatlich", "Monthly")}</span><span>{T("Jährlich · 1 Woche gratis", "Yearly · 1 week free")}</span><span>{T("Schüler & Studenten", "Pupils & students")}</span><span>{T("Einmal für immer", "Once for life")}</span></div>
 </div>
