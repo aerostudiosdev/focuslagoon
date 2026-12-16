@@ -267,6 +267,29 @@ section { padding: 100px 0; position: relative; }
 .tile .week { width: 210px; margin: 26px auto -70px; border-radius: 24px; box-shadow: var(--shadow-float); transform: rotate(-3deg); }
 .tile .bottle { width: 170px; margin: 26px auto 0; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.75), var(--shadow-float); }
 @media (max-width: 900px) { .tile.s2, .tile.s3, .tile.s4 { grid-column: span 6; } }
+/* The shield iOS lays over a sleeping app, as the app draws it: lagoon water, the friend's face, its words. */
+.tile.s6 { grid-column: span 6; }
+.tile.sleep { display: grid; grid-template-columns: minmax(0, 520px) 1fr; align-items: center; gap: 48px; min-height: 0; }
+.shield-phone { width: 232px; justify-self: center; border-radius: 40px; padding: 8px; transform: rotate(2deg); }
+.shield-phone::after { display: none; }
+.shield {
+  aspect-ratio: 640 / 1391; border-radius: 33px; background: #ddf3ef; color: #10333a;
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 16px 22px;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+.shield::before { content: ""; width: 64px; height: 19px; border-radius: 10px; background: #0f1d21; }
+.shield-phone .shield img { width: 64px; height: 64px; aspect-ratio: 1; border-radius: 50%; background: none; margin: auto 0 14px; }
+.shield .t { font-weight: 700; font-size: 17px; line-height: 1.25; }
+.shield .s { margin-top: 6px; font-size: 13px; line-height: 1.35; color: #4a666b; }
+.shield .btn { margin-top: auto; width: 100%; padding: 11px 8px; border-radius: 12px; background: #21726f; color: #fff; font-weight: 600; font-size: 14px; }
+.shield .need { margin-top: 10px; font-weight: 500; font-size: 13px; color: #21726f; }
+@media (prefers-color-scheme: dark) {
+  .shield { background: #1a4752; color: #e6f2f0; }
+  .shield .s { color: #a6bfc0; }
+  .shield .btn { background: #5fc1ba; color: #081a1f; }
+  .shield .need { color: #5fc1ba; }
+}
+@media (max-width: 900px) { .tile.sleep { grid-template-columns: 1fr; gap: 30px; } .shield-phone { margin: 0 auto; } }
 
 .island {
   margin: 30px auto 0; width: min(340px, 100%); height: 76px; border-radius: 40px; background: #000;

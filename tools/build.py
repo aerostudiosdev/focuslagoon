@@ -358,6 +358,21 @@ def home(lang):
 <p>{T("Jeder Ort hat eine Nachtversion. Ruhig für die Augen, wenn es spät wird.", "Every place has a night version. Easy on the eyes when it gets late.")}</p>
 <div class="cut-phone"><div class="phone"><img src="{{UP}}assets/img/shots/night.webp" alt="{T("Der Fluss bei Nacht", "The river at night")}" width="640" height="1391" loading="lazy"></div></div>
 </div>
+<div class="tile s6 sleep reveal">
+<div class="copy">
+<h3>{T("Apps schlafen, bis du wieder auftauchst", "Apps sleep until you surface again")}</h3>
+<p>{T("Während du dich fokussierst, legt sich die Lagune über die Apps, die dich rausziehen. In jeder Pause sind sie wieder da. Das läuft freiwillig über Apples Bildschirmzeit, und welche Apps du wählst, sieht nicht einmal FocusLagoon.", "While you focus, the lagoon settles over the apps that pull you away. Every break, they’re back. It’s optional and runs on Apple’s Screen Time, and not even FocusLagoon sees which apps you pick.")}</p>
+</div>
+<div class="phone shield-phone" role="img" aria-label="{T("Eine schlafende App: Deine Schildkröte taucht noch mit dir. Diese App wartet am Ufer, bis ihr um 09:58 auftaucht.", "A sleeping app: Your turtle is still diving with you. This app waits on the shore until you surface at 9:58 AM.")}">
+<div class="shield">
+<img src="{{UP}}assets/img/avatars/turtle.webp" alt="" width="64" height="64" loading="lazy">
+<span class="t">{T("Deine Schildkröte taucht noch mit dir", "Your turtle is still diving with you")}</span>
+<span class="s">{T("Diese App wartet am Ufer, bis ihr um 09:58 auftaucht.", "This app waits on the shore until you surface at 9:58 AM.")}</span>
+<span class="btn">{T("Zurück zur Lagune", "Back to the lagoon")}</span>
+<span class="need">{T("Ich brauche sie", "I need it")}</span>
+</div>
+</div>
+</div>
 </div>
 </div>
 </section>
