@@ -20,8 +20,8 @@ OWNER = {
     "address": [],
     "email": "kaiserv54@gmail.com",  # contact address; written into the pages obfuscated, put together by a script
 }
-UPDATED = {"de": "7. Dezember 2026", "en": "7 December 2026"}
-PRIVACY_UPDATED = {"de": "16. Dezember 2026", "en": "16 December 2026"}
+UPDATED = {"de": "17. Dezember 2026", "en": "17 December 2026"}
+PRIVACY_UPDATED = {"de": "17. Dezember 2026", "en": "17 December 2026"}
 APP_STORE_URL = None  # e.g. "https://apps.apple.com/app/id1234567890"
 
 
@@ -265,10 +265,10 @@ def home(lang):
 {store_button(lang)}
 <a class="pebble ghost" href="#so-gehts">{T("So funktioniert’s", "How it works")}</a>
 </div>
-<p class="note">{T("Kostenlos · Kein Konto · Keine Werbung", "Free · No account · No ads")}</p>
+<p class="note">{T("Kostenlos · Kein Konto · Keine Werbung · Für iPhone und iPad", "Free · No account · No ads · For iPhone and iPad")}</p>
 </div>
 <div class="hero-visual">
-<div class="phone"><img src="{{UP}}assets/img/shots/focus.webp" alt="{T("Der Fokus-Bildschirm: die Schildkröte im Timer-Ring, darunter 25:00", "The focus screen: the turtle inside the timer ring, 25:00 below")}" width="640" height="1391"></div>
+<div class="phone"><img src="{{UP}}assets/img/shots/{lang}/focus.webp" alt="{T("Eine laufende Fokussitzung: die Schildkröte im Timer-Ring, darunter die Restzeit", "A running focus session: the turtle inside the timer ring, the time left below")}" width="640" height="1391"></div>
 <img class="buddy" src="{{UP}}assets/img/friends/turtle.webp" alt="" width="560" height="304">
 <img class="buddy b2" src="{{UP}}assets/img/friends/pufferfish.webp" alt="" width="560" height="482">
 </div>
@@ -299,10 +299,10 @@ def home(lang):
 </div>
 </div>
 <div class="worlds">
-<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/lagoon.webp" alt="{T("Die Lagune mit Schildkröte und Deko", "The lagoon with a turtle and decor")}" width="640" height="1391" loading="lazy"></div><h3>{T("Lagune", "Lagoon")}</h3><p>{T("Wo alles anfängt", "Where it all begins")}</p></figure>
-<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/lake.webp" alt="{T("Der See mit Frosch, Entenküken und Koi", "The lake with frog, duckling and koi")}" width="640" height="1391" loading="lazy"></div><h3>{T("See", "Lake")}</h3><p>{T("Schilf, Seerosen und ein Frosch", "Reeds, water lilies and a frog")}</p></figure>
-<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/river.webp" alt="{T("Der Fluss mit Biber, Eisvogel und Wasserrad", "The river with beaver, kingfisher and water wheel")}" width="640" height="1391" loading="lazy"></div><h3>{T("Fluss", "River")}</h3><p>{T("Biber, Eisvogel und ein Wasserrad", "Beaver, kingfisher and a water wheel")}</p></figure>
-<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/ocean.webp" alt="{T("Der Ozean mit Wal, Delfin und Korallen", "The ocean with whale, dolphin and corals")}" width="640" height="1391" loading="lazy"></div><h3>{T("Ozean", "Ocean")}</h3><p>{T("Weit, blau und voller Leben", "Wide, blue and full of life")}</p></figure>
+<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/lagoon.webp" alt="{T("Die Lagune mit Schildkröte, Seepferdchen und Deko", "The lagoon with turtle, seahorse and decor")}" width="640" height="1391" loading="lazy"></div><h3>{T("Lagune", "Lagoon")}</h3><p>{T("Wo alles anfängt", "Where it all begins")}</p></figure>
+<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/lake.webp" alt="{T("Der See mit Frosch, Entenküken, Koi und Axolotl", "The lake with frog, duckling, koi and axolotl")}" width="640" height="1391" loading="lazy"></div><h3>{T("See", "Lake")}</h3><p>{T("Schilf, Seerosen und ein Frosch", "Reeds, water lilies and a frog")}</p></figure>
+<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/map.webp" alt="{T("Die Weltkarte mit Lagune, See, Fluss, Ozean und Korallenriff", "The world map with lagoon, lake, river, ocean and coral reef")}" width="640" height="1391" loading="lazy"></div><h3>{T("Deine Welt", "Your world")}</h3><p>{T("Fluss und Ozean warten schon auf der Karte", "River and ocean are already waiting on the map")}</p></figure>
+<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/reef.webp" alt="{T("Das Korallenriff mit seinen Bewohnern", "The coral reef with its residents")}" width="640" height="1391" loading="lazy"></div><h3>{T("Korallenriff", "Coral reef")}</h3><p>{T("Eine eigene Welt mit Lagoon Plus", "A world of its own with Lagoon Plus")}</p></figure>
 </div>
 </section>
 
@@ -346,17 +346,17 @@ def home(lang):
 <div class="tile s2 reveal">
 <h3>{T("Flaschenpost", "Messages in a bottle")}</h3>
 <p>{T("Manchmal bringt dein Begleiter eine Nachricht mit. Manche schreibt jeder Freund selbst.", "Sometimes your companion brings back a note. Some are written by each friend itself.")}</p>
-<img class="bottle" src="{{UP}}assets/img/bottle.webp" alt="" width="300" height="300" loading="lazy">
+<img class="note-card" src="{{UP}}assets/img/shots/{lang}/note.webp" alt="{T("Eine Flaschenpost von der Schildkröte", "A message in a bottle from the turtle")}" width="700" height="673" loading="lazy">
 </div>
 <div class="tile s3 reveal">
 <h3>{T("Statistik, die sich füllt", "Stats that fill up")}</h3>
 <p>{T("Ein Tagesziel wie ein kleines Becken, Serien und eine Wochenkarte zum Teilen.", "A daily goal that fills like a little tank, streaks and a week card to share.")}</p>
-<img class="week" src="{{UP}}assets/img/shots/week.webp" alt="{T("Wochenkarte: 4 Std. 20 Min. fokussiert", "Week card: 4 h 20 min of focus")}" width="640" height="1138" loading="lazy">
+<div class="cut-phone"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/stats.webp" alt="{T("Die Statistik mit Tagesziel, Serie und Wochenverlauf", "The stats with daily goal, streak and the week")}" width="640" height="1391" loading="lazy"></div></div>
 </div>
-<div class="tile night s3 reveal">
-<h3>{T("Auch bei Nacht", "At night, too")}</h3>
-<p>{T("Jeder Ort hat eine Nachtversion. Ruhig für die Augen, wenn es spät wird.", "Every place has a night version. Easy on the eyes when it gets late.")}</p>
-<div class="cut-phone"><div class="phone"><img src="{{UP}}assets/img/shots/night.webp" alt="{T("Der Fluss bei Nacht", "The river at night")}" width="640" height="1391" loading="lazy"></div></div>
+<div class="tile s3 reveal">
+<h3>{T("Richte deine Lagune ein", "Make it yours")}</h3>
+<p>{T("Zieh Deko über den Sand, dreh sie um oder verstau sie. Deine Freunde kommen vorbei und schauen sie sich an.", "Drag decor across the sand, turn it around or put it away. Your friends drop by to take a look.")}</p>
+<div class="cut-phone"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/arrange.webp" alt="{T("Der Einrichten-Modus im See", "Arrange mode in the lake")}" width="640" height="1391" loading="lazy"></div></div>
 </div>
 <div class="tile s6 sleep reveal">
 <div class="copy">
@@ -372,6 +372,17 @@ def home(lang):
 <span class="need">{T("Ich brauche sie", "I need it")}</span>
 </div>
 </div>
+</div>
+<div class="tile watery s4 ipad reveal">
+<h3>{T("Auch auf dem iPad", "On iPad, too")}</h3>
+<p>{T("Mit eigenem Layout für den großen Bildschirm, im Hoch- und im Querformat. Dein Fortschritt kommt über iCloud mit.", "With a layout of its own for the big screen, in portrait and landscape. Your progress comes along through iCloud.")}</p>
+<div class="tablet"><img src="{{UP}}assets/img/shots/{lang}/ipad.webp" alt="{T("FocusLagoon auf dem iPad: eine laufende Fokussitzung im Querformat", "FocusLagoon on iPad: a running focus session in landscape")}" width="1400" height="1050" loading="lazy"></div>
+</div>
+<div class="tile night s2 reveal">
+<span class="plus-tag">Lagoon Plus</span>
+<h3>{T("Nachtmodus", "Night mode")}</h3>
+<p>{T("Die ganze App dunkel, jeder Ort bei Nacht. Oder automatisch, so wie dein Gerät eingestellt ist.", "The whole app in the dark, every place at night. Or automatically, following your device.")}</p>
+<div class="cut-phone"><div class="phone"><img src="{{UP}}assets/img/shots/night.webp" alt="{T("Der Fluss bei Nacht", "The river at night")}" width="640" height="1391" loading="lazy"></div></div>
 </div>
 </div>
 </div>
@@ -406,7 +417,7 @@ def home(lang):
 <div class="promise">
 <div class="reveal">{ICON_NO_ACCOUNT}<h3>{T("Kein Konto", "No account")}</h3><p>{T("Einfach öffnen und loslegen. Keine Anmeldung, keine E-Mail.", "Just open it and start. No sign-up, no email.")}</p></div>
 <div class="reveal">{ICON_NO_ADS}<h3>{T("Keine Werbung", "No ads")}</h3><p>{T("Nichts, was dich ablenkt. Kein Tracking über andere Apps.", "Nothing to distract you. No tracking across other apps.")}</p></div>
-<div class="reveal">{ICON_DEVICE}<h3>{T("Auf deinem iPhone", "On your iPhone")}</h3><p>{T("Fortschritt und Aufgaben bleiben auf dem Gerät und in deiner iCloud.", "Progress and tasks stay on your device and in your own iCloud.")}</p></div>
+<div class="reveal">{ICON_DEVICE}<h3>{T("Auf deinem Gerät", "On your device")}</h3><p>{T("Fortschritt und Aufgaben bleiben auf deinem iPhone oder iPad und in deiner eigenen iCloud.", "Progress and tasks stay on your iPhone or iPad and in your own iCloud.")}</p></div>
 </div>
 <p class="center" style="text-align:center;margin-top:28px"><a href="{{UP}}{PAGES["privacy"][0 if de else 1]}">{T("Zur Datenschutzerklärung", "Read the privacy policy")}</a></p>
 </div>
@@ -418,6 +429,7 @@ def home(lang):
 <h2>{T("Bereit für deine erste Sitzung?", "Ready for your first session?")}</h2>
 <p class="lead">{T("Dein erster Freund wartet schon in der Lagune.", "Your first friend is already waiting in the lagoon.")}</p>
 {store_button(lang)}
+<p class="note">{T("Für iPhone und iPad · In 7 Sprachen: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch und Japanisch", "For iPhone and iPad · In 7 languages: English, German, Spanish, French, Italian, Portuguese and Japanese")}</p>
 </div>
 {water_close()}
 """
@@ -438,10 +450,10 @@ PRIVACY = {
 <p>Verantwortlich ist der Anbieter von FocusLagoon (siehe <a href="impressum.html">Impressum</a>). Erreichbar per E-Mail: {email_link()}</p>
 
 <h2>Was auf deinem Gerät bleibt</h2>
-<p>Deine Fokussitzungen, eingegebenen Aufgaben, deine Lagune, Perlen, Deko, Flaschenpost und Einstellungen werden auf deinem iPhone gespeichert. Es gibt kein Konto und keinen eigenen Server. Wir können diese Daten nicht sehen.</p>
+<p>Deine Fokussitzungen, eingegebenen Aufgaben, deine Lagune, Perlen, Deko, Flaschenpost und Einstellungen werden auf deinem Gerät (iPhone oder iPad) gespeichert. Es gibt kein Konto und keinen eigenen Server. Wir können diese Daten nicht sehen.</p>
 
 <h2>Dein Vorname (freiwillig)</h2>
-<p>Wenn du der App deinen Vornamen gibst, nutzt sie ihn nur, um dich in der App und in Mitteilungen auf deinem Gerät anzusprechen. Er wird mit deinen anderen Daten auf dem Gerät gespeichert (und in deiner iCloud-Kopie, wenn die iCloud-Sicherung an ist) und nie an uns, an die Nutzungsstatistik, an Absturzberichte oder einen anderen Dienst gesendet. Du kannst ihn jederzeit in den Einstellungen ändern oder löschen.</p>
+<p>Wenn du der App deinen Vornamen gibst, nutzt sie ihn nur, um dich in der App und in Mitteilungen auf deinem Gerät anzusprechen. Er wird mit deinen anderen Daten auf dem Gerät gespeichert (und in deiner iCloud-Kopie, wenn die iCloud-Sicherung an ist) und nie an uns oder einen anderen Dienst gesendet. Du kannst ihn jederzeit in den Einstellungen ändern oder löschen.</p>
 
 <h2>iCloud-Sicherung</h2>
 <p>Ist die iCloud-Sicherung an (Einstellungen → iCloud), legt die App eine Kopie deines Fortschritts, samt Sitzungsverlauf und Aufgabennamen, in deiner eigenen iCloud ab (Apples iCloud-Schlüssel-Wert-Speicher). So kommt er auf einem neuen Gerät oder nach einer Neuinstallation zurück, und deine Geräte mit demselben Apple Account können denselben Stand nutzen. Apple speichert diese Kopie unter deinem Apple Account; wir haben keinen Zugriff darauf. Du kannst die Sicherung jederzeit ausschalten, und „Alle Daten zurücksetzen“ löscht auch die Kopie. <a href="https://www.apple.com/de/legal/privacy/">Datenschutzerklärung von Apple</a>.</p>
@@ -487,10 +499,10 @@ PRIVACY = {
 <p>The controller is the provider of FocusLagoon (see <a href="imprint.html">Imprint</a>). Contact by email: {email_link()}</p>
 
 <h2>What stays on your device</h2>
-<p>Your focus sessions, the tasks you type, your lagoon, pearls, decor, messages in a bottle and your settings are stored on your iPhone. There is no account and no server of ours. We cannot see this data.</p>
+<p>Your focus sessions, the tasks you type, your lagoon, pearls, decor, messages in a bottle and your settings are stored on your device (iPhone or iPad). There is no account and no server of ours. We cannot see this data.</p>
 
 <h2>Your first name (optional)</h2>
-<p>If you give the app your first name, it only uses it to address you in the app and in notifications on your device. It is stored with your other data on your device (and in your iCloud copy, if iCloud Backup is on) and is never sent to us, to usage statistics, to crash reports or to any other service. You can change or delete it at any time in Settings.</p>
+<p>If you give the app your first name, it only uses it to address you in the app and in notifications on your device. It is stored with your other data on your device (and in your iCloud copy, if iCloud Backup is on) and is never sent to us or to any other service. You can change or delete it at any time in Settings.</p>
 
 <h2>iCloud Backup</h2>
 <p>If iCloud Backup is on (Settings → iCloud), the app keeps a copy of your progress, including your session history and task names, in your own iCloud (Apple's iCloud key-value storage). That way it comes back on a new device or after reinstalling, and your devices signed in to the same Apple Account can share it. Apple stores this copy under your Apple Account; we have no access to it. You can turn it off at any time, and Reset All Data deletes the copy too. <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>.</p>
@@ -538,7 +550,7 @@ TERMS = {
 <p class="stand">Stand: {UPDATED["de"]}</p>
 
 <h2>1. Geltungsbereich und Lizenz</h2>
-<p>Diese Bedingungen gelten für die iOS-App FocusLagoon, (Anbieter siehe <a href="impressum.html">Impressum</a>). Für die Nutzung gilt die <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Standard-Lizenzvereinbarung für Apps von Apple (EULA)</a>. Diese Seite ergänzt sie um Informationen zu Käufen in der App.</p>
+<p>Diese Bedingungen gelten für die App FocusLagoon für iPhone und iPad (Anbieter siehe <a href="impressum.html">Impressum</a>). Für die Nutzung gilt die <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Standard-Lizenzvereinbarung für Apps von Apple (EULA)</a>. Diese Seite ergänzt sie um Informationen zu Käufen in der App.</p>
 
 <h2>2. Kostenlose Nutzung</h2>
 <p>FocusLagoon ist kostenlos nutzbar. Perlen, die Währung im Spiel, verdienst du durch Fokussitzungen; sie lassen sich nicht kaufen, haben keinen Geldwert und können nicht ausgezahlt oder übertragen werden.</p>
@@ -576,7 +588,7 @@ TERMS = {
 <p class="stand">Last updated: {UPDATED["en"]}</p>
 
 <h2>1. Scope and licence</h2>
-<p>These terms apply to the iOS app FocusLagoon, (provider: see <a href="imprint.html">Imprint</a>). Your use of the app is governed by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple's Standard Licensed Application End User License Agreement (EULA)</a>. This page adds information about in-app purchases.</p>
+<p>These terms apply to the FocusLagoon app for iPhone and iPad (provider: see <a href="imprint.html">Imprint</a>). Your use of the app is governed by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple's Standard Licensed Application End User License Agreement (EULA)</a>. This page adds information about in-app purchases.</p>
 
 <h2>2. Free use</h2>
 <p>FocusLagoon is free to use. Pearls, the in-game currency, are earned through focus sessions; they cannot be bought, have no monetary value and cannot be cashed out or transferred.</p>
@@ -622,14 +634,18 @@ SUPPORT = {
 <div><b>Schreib mir einfach.</b><span>Ich lese jede Nachricht und antworte meist innerhalb von ein, zwei Tagen.</span></div>
 <a class="pebble mailbtn" href="#">{ICON_MAIL}E-Mail schreiben</a>
 </div>
-<p>Adresse: {email_link()}. Hilfreich sind dein iPhone-Modell, die iOS-Version und die App-Version (in FocusLagoon unter Einstellungen, ganz unten).</p>
+<p>Adresse: {email_link()}. Hilfreich sind dein Gerät (iPhone oder iPad und welches Modell), die iOS-Version und die App-Version (in FocusLagoon unter Einstellungen, ganz unten).</p>
 <h2>Häufige Fragen</h2>
 <details><summary>Wie stelle ich meine Käufe wieder her?</summary><p>Öffne in FocusLagoon die Einstellungen und tippe auf „Käufe wiederherstellen“. Du musst mit demselben Apple Account angemeldet sein, mit dem du gekauft hast.</p></details>
-<details><summary>Wie kündige ich Lagoon Plus?</summary><p>In FocusLagoon unter Einstellungen → Abo verwalten, oder in den iPhone-Einstellungen: dein Name → Abonnements → FocusLagoon. Plus bleibt bis zum Ende des bezahlten Zeitraums aktiv.</p></details>
+<details><summary>Wie kündige ich Lagoon Plus?</summary><p>In FocusLagoon unter Einstellungen → Abo verwalten, oder in der Einstellungen-App: dein Name → Abonnements → FocusLagoon. Plus bleibt bis zum Ende des bezahlten Zeitraums aktiv.</p></details>
 <details><summary>Wie bekomme ich mein Geld zurück?</summary><p>Erstattungen laufen über Apple, nicht über uns: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p></details>
 <details><summary>Was ist das Angebot für Schüler und Studenten?</summary><p>Das Jahresabo mit einem günstigeren Preis im ersten Jahr, danach gilt der normale Jahrespreis. Wir verlangen keinen Nachweis und vertrauen dir.</p></details>
-<details><summary>Ich habe ein neues iPhone. Wie kommt mein Fortschritt mit?</summary><p>Schalte vorher in FocusLagoon unter Einstellungen die iCloud-Sicherung ein. Auf dem neuen Gerät mit demselben Apple Account kommt dein Fortschritt dann von selbst zurück.</p></details>
-<details><summary>Ich bekomme keine Erinnerungen.</summary><p>Prüfe in den iPhone-Einstellungen unter Mitteilungen → FocusLagoon, ob Mitteilungen erlaubt sind, und ob ein Fokus-Modus sie gerade stummschaltet.</p></details>
+<details><summary>Wie lasse ich Apps schlafen, während ich mich fokussiere?</summary><p>Öffne in FocusLagoon die Einstellungen und tippe unter „App-Sperre“ auf „Apps schlafen lassen“. iOS fragt einmal nach der Erlaubnis für Bildschirmzeit, dann wählst du Apps, Kategorien oder Websites in Apples eigener Liste. Gesperrt sind sie nur, solange die Fokus-Uhr läuft. Ausschalten kannst du das an derselben Stelle.</p></details>
+<details><summary>Ich brauche kurz eine gesperrte App. Was nun?</summary><p>Tippe auf dem Sperrbild der App auf „Ich brauche sie“ und pausiere den Fokus in der Lagune. Solange du pausierst, ist alles frei. Auch in jeder Pause und am Ende der Sitzung sind die Apps sofort wieder da.</p></details>
+<details><summary>Eine App bleibt gesperrt oder wird gar nicht gesperrt.</summary><p>Bleibt eine App gesperrt, obwohl der Fokus vorbei ist, öffne sie einfach noch einmal. Das passiert, wenn dein Gerät aus war, als der Fokus endete. Ein offener Fokus ohne feste Zeit sperrt höchstens 3 Stunden. Wird nichts gesperrt, fehlt meist die Erlaubnis: Erlaube FocusLagoon in der Einstellungen-App unter Bildschirmzeit. Ist Bildschirmzeit auf dem Gerät aus oder eingeschränkt, zum Beispiel durch die Familienfreigabe, kann FocusLagoon dort keine Apps sperren.</p></details>
+<details><summary>Sieht FocusLagoon, welche Apps ich sperre?</summary><p>Nein. Die Auswahl bleibt bei Apple auf deinem Gerät. FocusLagoon erfährt weder, welche Apps du gewählt hast, noch wie lange du sie nutzt. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
+<details><summary>Ich habe ein neues iPhone oder iPad. Wie kommt mein Fortschritt mit?</summary><p>Schalte vorher in FocusLagoon unter Einstellungen die iCloud-Sicherung ein. Auf dem neuen Gerät mit demselben Apple Account kommt dein Fortschritt dann von selbst zurück.</p></details>
+<details><summary>Ich bekomme keine Erinnerungen.</summary><p>Prüfe in der Einstellungen-App unter Mitteilungen → FocusLagoon, ob Mitteilungen erlaubt sind, und ob ein Fokus-Modus sie gerade stummschaltet.</p></details>
 <details><summary>Kann ich Perlen kaufen?</summary><p>Nein. Perlen verdienst du nur durch Fokussitzungen. Plus-Mitglieder bekommen doppelte Perlen und einmal im Monat ein Perlengeschenk.</p></details>
 <details><summary>Wie lösche ich meine Daten?</summary><p>Einstellungen → Alle Daten zurücksetzen löscht deinen Fortschritt auf dem Gerät und in iCloud. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
 """,
@@ -640,14 +656,18 @@ SUPPORT = {
 <div><b>Just write to me.</b><span>I read every message and usually reply within a day or two.</span></div>
 <a class="pebble mailbtn" href="#">{ICON_MAIL}Send an email</a>
 </div>
-<p>Address: {email_link()}. Helpful: your iPhone model, iOS version and app version (in FocusLagoon Settings, at the bottom).</p>
+<p>Address: {email_link()}. Helpful: your device (iPhone or iPad, and which model), iOS version and app version (in FocusLagoon Settings, at the bottom).</p>
 <h2>Frequently asked questions</h2>
 <details><summary>How do I restore my purchases?</summary><p>Open Settings in FocusLagoon and tap "Restore Purchases". Make sure you're signed in with the Apple Account you bought with.</p></details>
-<details><summary>How do I cancel Lagoon Plus?</summary><p>In FocusLagoon under Settings → Manage Subscription, or in the iPhone Settings app: your name → Subscriptions → FocusLagoon. Plus stays active until the end of the paid period.</p></details>
+<details><summary>How do I cancel Lagoon Plus?</summary><p>In FocusLagoon under Settings → Manage Subscription, or in the Settings app: your name → Subscriptions → FocusLagoon. Plus stays active until the end of the paid period.</p></details>
 <details><summary>How do I get a refund?</summary><p>Refunds are handled by Apple, not by us: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p></details>
 <details><summary>What is the offer for pupils and students?</summary><p>The yearly plan with a lower price for the first year, then the regular yearly price. We don't ask for proof; we trust you.</p></details>
-<details><summary>I got a new iPhone. How do I move my progress?</summary><p>Turn on iCloud Backup in FocusLagoon Settings first. On the new device, signed in to the same Apple Account, your progress comes back by itself.</p></details>
-<details><summary>I don't get reminders.</summary><p>In the iPhone Settings app, check Notifications → FocusLagoon, and whether a Focus mode is silencing them.</p></details>
+<details><summary>How do I let apps sleep while I focus?</summary><p>Open Settings in FocusLagoon and tap "Let apps sleep" under "App lock". iOS asks once for Screen Time permission, then you choose apps, categories or websites in Apple's own list. They are only locked while the focus clock is running. You can turn it off in the same place.</p></details>
+<details><summary>I need a locked app for a moment. What now?</summary><p>On the app's lock screen, tap "I need it" and pause the focus in the lagoon. While you pause, everything is free. The apps are also back in every break and as soon as the session ends.</p></details>
+<details><summary>An app stays locked, or isn't locked at all.</summary><p>If an app stays locked although the focus is over, just open it once more. That happens when your device was off when the focus ended. An open focus without a set time locks for 3 hours at most. If nothing gets locked, the permission is usually missing: allow FocusLagoon in the Settings app under Screen Time. If Screen Time is off or restricted on the device, for example by Family Sharing, FocusLagoon can't lock apps there.</p></details>
+<details><summary>Can FocusLagoon see which apps I lock?</summary><p>No. Your selection stays with Apple on your device. FocusLagoon learns neither which apps you chose nor how long you use them. More in the <a href="privacy.html">Privacy Policy</a>.</p></details>
+<details><summary>I got a new iPhone or iPad. How do I move my progress?</summary><p>Turn on iCloud Backup in FocusLagoon Settings first. On the new device, signed in to the same Apple Account, your progress comes back by itself.</p></details>
+<details><summary>I don't get reminders.</summary><p>In the Settings app, check Notifications → FocusLagoon, and whether a Focus mode is silencing them.</p></details>
 <details><summary>Can I buy pearls?</summary><p>No. Pearls are earned only through focus sessions. Plus members get double pearls and a monthly pearl gift.</p></details>
 <details><summary>How do I delete my data?</summary><p>Settings → Reset All Data deletes your progress on the device and in iCloud. More in the <a href="privacy.html">Privacy Policy</a>.</p></details>
 """,
@@ -665,7 +685,7 @@ IMPRINT = {
 }
 
 META = {
-    "home": {"de": ("FocusLagoon", "FocusLagoon: Pomodoro-Fokus-Timer mit Meeresfreunden für iPhone."), "en": ("FocusLagoon", "FocusLagoon: a Pomodoro focus timer with sea friends for iPhone.")},
+    "home": {"de": ("FocusLagoon", "FocusLagoon: Pomodoro-Fokus-Timer mit Meeresfreunden für iPhone und iPad."), "en": ("FocusLagoon", "FocusLagoon: a Pomodoro focus timer with sea friends for iPhone and iPad.")},
     "privacy": {"de": ("Datenschutz", "Datenschutzerklärung der App FocusLagoon."), "en": ("Privacy Policy", "Privacy policy of the FocusLagoon app.")},
     "terms": {"de": ("Nutzungsbedingungen", "Nutzungsbedingungen und Abo-Bedingungen von FocusLagoon."), "en": ("Terms of Use", "Terms of use and subscription terms of FocusLagoon.")},
     "support": {"de": ("Support", "Hilfe und Kontakt für FocusLagoon."), "en": ("Support", "Help and contact for FocusLagoon.")},

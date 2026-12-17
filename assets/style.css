@@ -264,8 +264,20 @@ section { padding: 100px 0; position: relative; }
 .tile .cut-phone { width: 220px; margin: 26px auto -150px; }
 .tile .cut-phone .phone { border-radius: 38px; padding: 8px; }
 .tile .cut-phone .phone img { border-radius: 31px; }
-.tile .week { width: 210px; margin: 26px auto -70px; border-radius: 24px; box-shadow: var(--shadow-float); transform: rotate(-3deg); }
-.tile .bottle { width: 170px; margin: 26px auto 0; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.75), var(--shadow-float); }
+.tile .note-card { width: min(300px, 100%); margin: 26px auto -32px; border-radius: 24px 24px 0 0; box-shadow: 0 0 0 1px var(--line), 0 12px 26px rgba(16, 51, 58, 0.14); }
+.tile .note-card { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tablet {
+  width: min(600px, 100%); margin: 28px auto -70px; padding: 11px; border-radius: 30px;
+  background: linear-gradient(145deg, #34494e, #0f1d21);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14), 0 30px 60px rgba(16, 51, 58, 0.26), 0 8px 18px rgba(16, 51, 58, 0.14);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tablet img { border-radius: 20px; width: 100%; }
+.plus-tag {
+  align-self: flex-start; margin-bottom: 12px; padding: 5px 12px; border-radius: 999px;
+  background: rgba(246, 213, 142, 0.16); color: #f6d58e; font: 800 12px var(--rounded); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.final .note { margin: 22px auto 0; max-width: 520px; font-size: 14px; color: var(--on-water2); }
 @media (max-width: 900px) { .tile.s2, .tile.s3, .tile.s4 { grid-column: span 6; } }
 /* The shield iOS lays over a sleeping app, as the app draws it: lagoon water, the friend's face, its words. */
 .tile.s6 { grid-column: span 6; }
@@ -346,7 +358,7 @@ section { padding: 100px 0; position: relative; }
 .promise p { color: var(--ink2); margin: 0; font-size: 15px; }
 @media (max-width: 760px) { .promise { grid-template-columns: 1fr; } }
 
-.final { padding: 100px 0 170px; text-align: center; }
+.final { padding: 100px 0 210px; text-align: center; }
 .final .wrap { position: relative; z-index: 2; }
 .final h2 { color: var(--on-water); }
 .final .lead { color: var(--on-water2); max-width: 540px; margin: 0 auto 30px; }
@@ -442,7 +454,7 @@ details p { margin: -4px 0 18px; }
 .swimmer.far { width: 120px; bottom: 100px; opacity: 0.55; --t: 58s; animation-delay: -20s; }
 .swimmer.far.slow { width: 84px; bottom: auto; top: 44px; --t: 70s; animation-delay: -44s; }
 .swimmer.near { width: 104px; top: 46px; --t: 40s; animation-delay: -9s; }
-.swimmer.back { width: 130px; bottom: 130px; opacity: 0.85; --t: 52s; animation-name: swim-back; animation-delay: -30s; }
+.swimmer.back { width: 120px; bottom: 92px; opacity: 0.85; --t: 52s; animation-name: swim-back; animation-delay: -30s; }
 .swimmer.back img { scale: -1 1; }
 @keyframes swim { from { transform: translateX(-180px); } to { transform: translateX(calc(100vw + 60px)); } }
 @keyframes swim-back { from { transform: translateX(calc(100vw + 60px)); } to { transform: translateX(-200px); } }
@@ -502,9 +514,7 @@ details p { margin: -4px 0 18px; }
 .js .reveal:not(.in) .widget { scale: 0.7; opacity: 0; }
 .widget .bar i { transform-origin: 0 50%; transition: transform 1.3s 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .js .reveal:not(.in) .widget .bar i { transform: scaleX(0); }
-.tile .bottle { animation: bob 6.5s ease-in-out infinite; }
-.tile .week { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-@media (hover: hover) { .tile:hover .week { transform: rotate(-1deg) translateY(-12px); } .tile:hover .cut-phone { transform: translateY(-12px); } }
+@media (hover: hover) { .tile:hover .cut-phone, .tile:hover .tablet, .tile:hover .note-card { transform: translateY(-12px); } }
 .tile .cut-phone { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .tile.night::before { /* a few stars */
   content: ""; position: absolute; inset: 0; pointer-events: none;
