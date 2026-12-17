@@ -22,7 +22,13 @@ OWNER = {
 }
 UPDATED = {"de": "17. Dezember 2026", "en": "17 December 2026"}
 PRIVACY_UPDATED = {"de": "17. Dezember 2026", "en": "17 December 2026"}
-APP_STORE_URL = None  # e.g. "https://apps.apple.com/app/id1234567890"
+# App Store. The Apple ID is fixed; the link only goes live when APP_LIVE is True.
+# At launch: set APP_LIVE = True, run this script, push. Nothing else to change.
+APP_STORE_ID = "6842024713"
+APP_LIVE = False
+APP_STORE_URL = f"https://apps.apple.com/app/id{APP_STORE_ID}" if APP_LIVE else None
+# Safari on iPhone and iPad shows its own "open in the App Store" banner for this tag.
+SMART_BANNER = f'\n<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">' if APP_LIVE else ""
 
 
 def v(key, label):
@@ -174,7 +180,7 @@ def page(key, lang, title, description, body):
 <title>{full_title}</title>
 <meta name="description" content="{description}">
 <meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#081a1f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#081a1f" media="(prefers-color-scheme: dark)">{SMART_BANNER}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{full_title}">
 <meta property="og:description" content="{description}">
