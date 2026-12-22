@@ -1,0 +1,58 @@
+/* FocusLagoon website at night. Loaded with media="(prefers-color-scheme: dark)"; the sun in the sky of the home page
+   switches it by hand (assets/dive.js). Colours follow the app's night theme (src/theme). */
+:root {
+  color-scheme: dark;
+  --sand50: #081a1f;
+  --sand100: #0e252c;
+  --ink: #e6f2f0;
+  --ink2: #a6bfc0;
+  --accent: #5fc1ba;
+  --accent-lip: #2e7f7a;
+  --accent-soft: rgba(95, 193, 186, 0.16);
+  --pearl-text: #7f6126;
+  --card: #0e252c;
+  --sand-lip: #071519;
+  --water-top: #1c4d59;
+  --water-mid: #133b47;
+  --water-bottom: #0b2730;
+  --glass: rgba(255, 255, 255, 0.08);
+  --line: rgba(230, 242, 240, 0.1);
+  --todo: #5a4a12;
+  --on-water: #e6f2f0;
+  --on-water2: #b9d2d2;
+  --shadow-sand: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 0 #071519, 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow-glass: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 24px rgba(0, 0, 0, 0.3);
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+.site-head.scrolled, .no-js .site-head { background: rgba(8, 26, 31, 0.8); }
+.pebble { color: #081a1f; }
+.water::before { opacity: 0.35; }
+.water::after { opacity: 0.35; }
+
+/* ---------- The dive ---------- */
+:root {
+  --sky-1: #101d38; --sky-2: #1c3350; --sky-3: #2f5162;
+  --cloud: #46607c; --cloud-shade: #38506c;
+  --disc: #f3f6f4; --halo: rgba(220, 232, 240, .1); --isle-far: #26414f; --isle-near: #1f3a43; --isle-tree: #193238; --rock-far: #33505a;
+  --sea-1: #1f4f5c; --sea-2: #1a4552; --sea-3: #143a48; --sea-4: #103247; --sea-5: #0e2a44; --sea-6: #0c223d;
+  --sea-7: #0a1a33; --sea-8: #081428; --sea-9: #060e20; --sea-10: #040916;
+  --sand: #4d5a54; --sand-deep: #36454a; --sand-far: #2b4147; --sand-line: rgba(230, 242, 240, .18); --sand-ripple: rgba(10, 24, 30, .4); --sand-grain: rgba(10, 24, 30, .45);
+  --wall-1: #28545a; --wall-2: #173f50; --wall-3: #11354a;
+  --bank-1: #20395a; --bank-2: #182d4a;
+  --ring: #d8dcd8; --coral: #b95f4a;
+}
+.dive { --ray: rgba(190, 225, 235, .07); }
+.stars { opacity: 1; background: radial-gradient(1.500px 1.500px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 28% 34%, #fff 50%, transparent 51%), radial-gradient(1.500px 1.500px at 37% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 53% 42%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 81% 20%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 38%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 72% 9%, #fff 50%, transparent 51%), radial-gradient(1.500px 1.500px at 6% 52%, #fff 50%, transparent 51%), radial-gradient(1.500px 1.500px at 63% 26%, #fff 50%, transparent 51%); }
+.sun-disc { transform: translateY(150px); opacity: 0; }
+.moon-disc { transform: none; opacity: 1; box-shadow: 0 0 0 14px rgba(243, 246, 244, .07), 0 0 0 34px rgba(243, 246, 244, .04); }
+.beam { opacity: 1; }
+.dive .site-head { background: color-mix(in srgb, var(--here, transparent) 86%, transparent); }
+.lagoon .steps::before { border-color: rgba(230, 242, 240, .3); }
+.phone > img { filter: brightness(.86); }
+.decor:not(.pal) { filter: brightness(.78) saturate(.9); }
+.screen.homescreen { background: linear-gradient(#1c4d59, #133b47 60%, #0b2730); color: #e6f2f0; }
+.z { color: #e6f2f0; }
+.shield { background: #1a4752; color: #e6f2f0; }
+.shield .s { color: #a6bfc0; }
+.shield .btn { background: #5fc1ba; color: #081a1f; }
+.shield .need { color: #5fc1ba; }

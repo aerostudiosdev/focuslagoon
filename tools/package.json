@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Only for tools/art.mjs, which draws the pictures. The website itself needs none of this.",
+  "type": "module",
+  "dependencies": { "puppeteer": "^26.3.0" }
+}

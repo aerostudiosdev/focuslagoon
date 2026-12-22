@@ -4,8 +4,13 @@
 Edit the values in OWNER and the texts below, then run:  python3 tools/build.py
 The HTML files in the repository root and in en/ are generated; don't edit them by hand.
 """
+import gzip
 import html
+import json
 from pathlib import Path
+
+import home as dive  # tools/home.py: the dive from the surface to the sea floor
+import scenery
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -72,11 +77,39 @@ def href(from_path, key, lang):
 
 BASE_URL = "https://aerostudiosdev.github.io/focuslagoon/"
 import hashlib
-CSS_VERSION = hashlib.md5((ROOT / "assets/style.css").read_bytes()).hexdigest()[:8]
-JS_VERSION = hashlib.md5((ROOT / "assets/site.js").read_bytes()).hexdigest()[:8]
 
-# Which friend floats above which text page.
-PAGE_BUDDY = {"privacy": "turtle", "terms": "whale", "support": "seaotter", "imprint": "penguin"}
+
+def version(*patterns):
+    """A short hash over the files, so browsers fetch them again as soon as one of them changed."""
+    h = hashlib.md5()
+    for pattern in patterns:
+        for f in sorted(ROOT.glob(pattern)):
+            h.update(f.read_bytes())
+    return h.hexdigest()[:8]
+
+
+CSS_VERSION = version("assets/style.css")
+NIGHT_VERSION = version("assets/night.css")
+DIVE_CSS_VERSION = version("assets/dive.css")
+JS_VERSION = version("assets/site.js")
+# The living friends: live.js hands its own ?v= on to the worker, the runtime and every .riv.gz.
+LIVE_VERSION = version("assets/live.js", "assets/talk.js", "assets/dive.js", "assets/page.js", "assets/rive/*.js", "assets/rive/*/*")
+# The picture people see when someone shares a link (made by tools/art.mjs --only share).
+SHARE_VERSION = {l: version(f"assets/share-{l}.jpg") for l in ("de", "en")}
+SHARE_ALT = {
+    "de": "FocusLagoon: Ein iPhone mit laufendem Fokus-Timer schwimmt in einem Rettungsring in der Lagune, daneben eine Schildkröte und ein Entenküken.",
+    "en": "FocusLagoon: an iPhone with a running focus timer floats in a lifebuoy in the lagoon, next to a turtle and a duckling.",
+}
+
+# Which friend swims above which text page, and what stands in the sand there: (drawing, x in percent of the shore,
+# height of its foot in px, width in px, x in percent on phones and tablets or None: only where there is room).
+PAGE_SCENE = {
+    "privacy": ("turtle", [("seaweed", 7, 84, 124, 91), ("chest", 17.5, 62, 132, 12), ("shells", 25, 40, 58, None), ("coral", 81, 80, 128, None), ("starfish", 88.5, 46, 50, None), ("fan-coral", 95, 74, 118, None)]),
+    "terms": ("whale", [("fan-coral", 6, 80, 122, 90), ("anchor", 17, 60, 124, 11), ("sand-dollars", 24.5, 42, 58, None), ("oyster", 81.5, 62, 104, None), ("tube-sponges", 91, 82, 116, None)]),
+    "support": ("seaOtter", [("coral", 6, 82, 126, 10), ("bottle", 17.5, 60, 138, None), ("shells", 25.5, 40, 56, None), ("sand-castle", 82, 68, 136, 88), ("starfish", 90, 44, 52, None), ("seaweed", 95.5, 78, 118, None)]),
+    "imprint": ("penguin", [("tube-sponges", 6.5, 82, 112, 91), ("diving-helmet", 17.5, 60, 122, 12), ("starfish", 25, 40, 48, None), ("brain-coral", 81.5, 66, 112, None), ("sea-urchin", 88.5, 52, 64, None), ("coral", 95, 76, 116, None)]),
+    "lost": ("pufferfish", [("seaweed", 9, 84, 128, 12), ("old-boot", 22, 62, 116, 36), ("starfish", 33, 38, 50, 55), ("teapot", 74, 64, 112, 71), ("coral", 88, 80, 130, 92), ("shells", 81.5, 38, 56, None)]),
+}
 
 SUBTITLE = {
     "privacy": {"de": "Deine Daten bleiben bei dir.", "en": "Your data stays with you."},
@@ -101,28 +134,20 @@ def bubbles(n=14, seed=7):
     return f'<div class="bubbles" aria-hidden="true">{"".join(spans)}</div>'
 
 
-WEED = '<svg class="weed {cls}" viewBox="0 0 40 120" style="--d:{d}s;--h:{h}px"><path d="M20 120C6 96 31 80 18 56 8 36 27 22 20 0c13 24-4 38 6 58 11 23-13 38-2 62z"/></svg>'
-WEEDS = "".join(
-    WEED.format(cls=c, d=d, h=h)
-    for c, d, h in [("w1", 7, 120), ("w2", 9, 84), ("w3", 8, 104), ("w4", 10, 70), ("w5", 7.5, 96)]
-)
-FLOOR = f"""<div class="floor" aria-hidden="true">{WEEDS}<svg class="sand" viewBox="0 0 1440 120" preserveAspectRatio="none">
-<path class="f1" d="M0 64c120-26 260-34 420-16s300 34 470 22 330-46 550-30v100H0z"/>
-<path class="f2" d="M0 84c160-22 330-26 520-10s340 24 520 12 260-26 400-18v52H0z"/>
-<path class="f3" d="M0 104c200-12 420-14 640-6s420 12 560 6 180-8 240-6v22H0z"/>
-</svg></div>"""
-
-
-def swimmer(friend, cls):
-    return f'<div class="swimmer {cls}" aria-hidden="true"><img src="{{UP}}assets/img/friends/{friend}.webp" alt="" loading="lazy"></div>'
-
-
-def water_open(cls, extra=""):
-    return f'<div class="water {cls}">{bubbles()}{extra}'
-
-
-def water_close():
-    return f"{FLOOR}</div>"
+def shallows(scene, lang, up, inner, cls=""):
+    """The water on top of a text page: a friend, what stands in the sand, and the title."""
+    who, pieces = PAGE_SCENE[scene]
+    f = dive.BY_ID[who]
+    lines = html.escape(json.dumps(f[lang]["lines"], ensure_ascii=False))
+    sand = "".join(
+        f'<img class="decor{" roomy" if mx is None else ""}" src="{up}assets/art/decor/{name}.webp" alt="" width="360" height="360" decoding="async" style="--x:{x}%;{f"--mx:{mx}%;" if mx is not None else ""}--b:{foot};--s:{size}px">'
+        for name, x, foot, size, mx in pieces)
+    return f"""<div class="{" ".join(filter(None, ["water page-hero", cls]))}">{bubbles()}<div class="shore" aria-hidden="true">{scenery.shore()}{sand}</div>
+<div class="wrap">
+{dive.friend(who, "buddy", 1, eager=True, up=up, extra=f' data-lines="{lines}" data-name="{f[lang]["name"]}"')}
+{inner}
+</div>
+</div>"""
 
 
 def page(key, lang, title, description, body):
@@ -151,40 +176,41 @@ def page(key, lang, title, description, body):
         main = body.strip().replace("{UP}", up)
     else:
         m = re.search(r"<h1>(.*?)</h1>\s*", body)
-        h1 = m.group(1)
+        h1 = m.group(1).replace("Datenschutzerklärung", "Datenschutz&shy;erklärung")  # where to break it on narrow phones
         body = body[: m.start()] + body[m.end():]
         stand = ""
         sm = re.search(r'<p class="stand">(.*?)</p>\s*', body)
         if sm:
             stand = sm.group(1)
             body = body[: sm.start()] + body[sm.end():]
-        sub = SUBTITLE[key][lang] + (f" · {stand}" if stand else "")
-        buddy = PAGE_BUDDY[key]
-        main = f"""{water_open("page-hero")}
-<div class="wrap">
-<img class="buddy" src="{up}assets/img/friends/{buddy}.webp" alt="" width="260" height="160">
-<h1>{h1}</h1>
-<p>{sub}</p>
-</div>
-{water_close()}
+        sub = SUBTITLE[key][lang] + (f' <span class="aside">{stand}</span>' if stand else "")
+        main = f"""{shallows(key, lang, up, f"<h1>{h1}</h1>{chr(10)}<p>{sub}</p>")}
 <div class="narrow"><article class="doc">
 {body.strip().replace("{UP}", up)}
 </article></div>"""
 
+    dive_css = f'\n<link rel="stylesheet" href="{up}assets/dive.css?v={DIVE_CSS_VERSION}">' if key == "home" else ""
+    module = f'\n<script type="module" src="{up}assets/{"dive" if key == "home" else "page"}.js?v={LIVE_VERSION}"></script>'
+    body_class = ' class="dive"' if key == "home" else ""
+    sky = ("#9fd3ee", "#101d38") if key == "home" else ("#cdeeea", "#1c4d59")
     ROBOTS = '<meta name="robots" content="noindex, nofollow, noarchive">\n' if key == "imprint" else ""
-    html = f"""<!DOCTYPE html>
+    page_html = f"""<!DOCTYPE html>
 <html lang="{lang}" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{full_title}</title>
 <meta name="description" content="{description}">
-<meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#081a1f" media="(prefers-color-scheme: dark)">{SMART_BANNER}
+<meta name="theme-color" content="{sky[0]}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{sky[1]}" media="(prefers-color-scheme: dark)">{SMART_BANNER}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{full_title}">
 <meta property="og:description" content="{description}">
-<meta property="og:image" content="{BASE_URL}assets/og.png">
+<meta property="og:locale" content="{"de_DE" if lang == "de" else "en_US"}">
+<meta property="og:image" content="{BASE_URL}assets/share-{lang}.jpg?v={SHARE_VERSION[lang]}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{SHARE_ALT[lang]}">
 <meta property="og:url" content="{BASE_URL}{path.replace("index.html", "")}">
 <meta name="twitter:card" content="summary_large_image">
 {ROBOTS}<link rel="canonical" href="{BASE_URL}{path.replace("index.html", "")}">
@@ -193,12 +219,13 @@ def page(key, lang, title, description, body):
 <link rel="icon" type="image/png" href="{up}assets/favicon.png">
 <link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
 <link rel="preload" href="{up}assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">
-<script>document.documentElement.classList.replace("no-js","js");setTimeout(function(){{if(!window.__lagoon)document.documentElement.classList.remove("js")}},2500)</script>
+<link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">{dive_css}
+<link rel="stylesheet" href="{up}assets/night.css?v={NIGHT_VERSION}" media="(prefers-color-scheme: dark)" id="night">
+<script>document.documentElement.classList.replace("no-js","js")</script>
 </head>
-<body>
+<body{body_class}>
 <header class="site-head"><div class="wrap">
-<a class="brand" href="{href(path, 'home', lang)}"><img src="{up}assets/icon-256.png" alt="" width="34" height="34">FocusLagoon</a>
+<a class="brand" href="{href(path, 'home', lang)}"><img src="{up}assets/art/icon.webp" alt="" width="34" height="34">FocusLagoon</a>
 <nav aria-label="{"Hauptmenü" if lang == "de" else "Main"}">
 {chr(10).join(nav_items)}
 </nav>
@@ -207,18 +234,18 @@ def page(key, lang, title, description, body):
 {main}
 </main>
 <footer class="site-foot"><div class="wrap">
-<a class="brand" href="{href(path, 'home', lang)}"><img src="{up}assets/icon-256.png" alt="" width="28" height="28">FocusLagoon</a>
+<a class="brand" href="{href(path, 'home', lang)}"><img src="{up}assets/art/icon.webp" alt="" width="28" height="28">FocusLagoon</a>
 {footer_links}
 <a href="{href(path, key, other_lang)}" hreflang="{other_lang}" lang="{other_lang}">{"English" if lang == "de" else "Deutsch"}</a>
 <p class="copy">© 2026 FocusLagoon · {"Mit Liebe für ruhige Köpfe gemacht." if lang == "de" else "Made with love for calm minds."}</p>
 </div></footer>
-<script src="{up}assets/site.js?v={JS_VERSION}" defer></script>
+<script src="{up}assets/site.js?v={JS_VERSION}" defer></script>{module}
 </body>
 </html>
 """
     out = ROOT / path
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html, encoding="utf-8")
+    out.write_text(page_html, encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -231,217 +258,12 @@ def store_button(lang):
     return f'<span class="pebble">{"Bald im App Store" if lang == "de" else "Coming soon to the App Store"}</span>'
 
 
-AVATARS = ["turtle", "frog", "duckling", "koi", "axolotl", "kingfisher", "seaOtter", "beaver", "salmon",
-           "clownfish", "pufferfish", "octopus", "jellyfish", "seahorse", "dolphin", "whale"]
-FRIEND_NAMES = {
-    "de": {"turtle": "Schildkröte", "frog": "Frosch", "duckling": "Entenküken", "koi": "Koi", "axolotl": "Axolotl",
-           "kingfisher": "Eisvogel", "seaOtter": "Seeotter", "beaver": "Biber", "salmon": "Lachs", "clownfish": "Clownfisch",
-           "pufferfish": "Kugelfisch", "octopus": "Oktopus", "jellyfish": "Qualle", "seahorse": "Seepferdchen",
-           "dolphin": "Delfin", "whale": "Wal"},
-    "en": {"turtle": "Turtle", "frog": "Frog", "duckling": "Duckling", "koi": "Koi", "axolotl": "Axolotl",
-           "kingfisher": "Kingfisher", "seaOtter": "Sea otter", "beaver": "Beaver", "salmon": "Salmon", "clownfish": "Clownfish",
-           "pufferfish": "Pufferfish", "octopus": "Octopus", "jellyfish": "Jellyfish", "seahorse": "Seahorse",
-           "dolphin": "Dolphin", "whale": "Whale"},
-}
-
-
-def avatars(lang):
-    return "\n".join(
-        f'<img src="{{UP}}assets/img/avatars/{a}.webp" alt="{FRIEND_NAMES[lang][a]}" title="{FRIEND_NAMES[lang][a]}" width="72" height="72" loading="lazy" class="reveal pop">'
-        for a in AVATARS
-    )
-
-
 ICON_NO_ACCOUNT = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="17" r="7"/><path d="M10 40c1.5-8 7-12 14-12s12.5 4 14 12"/><path d="M8 8l32 32"/></svg>'
 ICON_NO_ADS = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="6"/><path d="M15 30l4-12 4 12m-6.5-4h5M28 18v12h3a6 6 0 0 0 0-12z"/><path d="M8 8l32 32"/></svg>'
 ICON_DEVICE = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="5" width="22" height="38" rx="6"/><path d="M24 17l-5 2.5v5c0 3.5 2.2 6 5 7.5 2.8-1.5 5-4 5-7.5v-5z"/><path d="M21.5 24.5l2 2 3.5-3.5"/></svg>'
 
 
-def home(lang):
-    de = lang == "de"
-    T = (lambda d, e: d if de else e)
-    return f"""
-{water_open("hero", swimmer("whale", "far"))}
-<div class="wrap">
-<div>
-<span class="pill"><span class="pearl"></span>{T("Pomodoro mit Meeresfreunden", "Pomodoro with sea friends")}</span>
-<h1>{T("Konzentrier dich. Mit einem Freund aus dem Meer.", "Focus. With a friend from the sea.")}</h1>
-<p class="lead">{T("Such dir einen Wasserfreund aus, stell den Timer und leg das Handy weg. Er schwimmt mit dir, bis die Zeit um ist, und zieht dann in deine Lagune.", "Pick a water friend, set the timer and put your phone down. It swims with you until the time is up, then moves into your lagoon.")}</p>
-<div class="actions">
-{store_button(lang)}
-<a class="pebble ghost" href="#so-gehts">{T("So funktioniert’s", "How it works")}</a>
-</div>
-<p class="note">{T("Kostenlos · Kein Konto · Keine Werbung · Für iPhone und iPad", "Free · No account · No ads · For iPhone and iPad")}</p>
-</div>
-<div class="hero-visual">
-<div class="phone"><img src="{{UP}}assets/img/shots/{lang}/focus.webp" alt="{T("Eine laufende Fokussitzung: die Schildkröte im Timer-Ring, darunter die Restzeit", "A running focus session: the turtle inside the timer ring, the time left below")}" width="640" height="1391"></div>
-<img class="buddy" src="{{UP}}assets/img/friends/turtle.webp" alt="" width="560" height="304">
-<img class="buddy b2" src="{{UP}}assets/img/friends/pufferfish.webp" alt="" width="560" height="482">
-</div>
-</div>
-{water_close()}
-
-<section id="so-gehts">
-<div class="wrap">
-<div class="section-head reveal">
-<span class="eyebrow">{T("So einfach geht’s", "Simple as that")}</span>
-<h2>{T("Fokus fühlt sich mit Gesellschaft leichter an.", "Focus is easier with company.")}</h2>
-<p class="lead">{T("Ein Pomodoro-Timer, der dich nicht antreibt, sondern begleitet.", "A Pomodoro timer that doesn’t push you. It keeps you company.")}</p>
-</div>
-<div class="steps">
-<div class="step reveal"><div class="num">1</div><h3>{T("Freund wählen", "Pick a friend")}</h3><p>{T("Schildkröte, Frosch, Wal und viele mehr. Jeder Freund hat sein eigenes Zuhause.", "Turtle, frog, whale and many more. Every friend has a home of its own.")}</p></div>
-<div class="step reveal"><div class="num">2</div><h3>{T("Perle ziehen, Handy weg", "Drag the pearl, phone down")}</h3><p>{T("Stell die Zeit mit einer Perle ein. Kurze und lange Pausen kommen von selbst.", "Set the time by dragging a pearl. Short and long breaks follow on their own.")}</p></div>
-<div class="step reveal"><div class="num">3</div><h3>{T("Lagune wachsen sehen", "Watch your lagoon grow")}</h3><p>{T("Jede Sitzung bringt Perlen für neue Freunde und Deko. Deine Lagune wird mit dir lebendig.", "Every session earns pearls for new friends and decor. Your lagoon comes alive with you.")}</p></div>
-</div>
-</div>
-</section>
-
-<section class="alt">
-<div class="wrap">
-<div class="section-head reveal">
-<span class="eyebrow">{T("Eine ganze Welt", "A whole world")}</span>
-<h2>{T("Entdecke neue Orte, während du dich konzentrierst.", "Discover new places as you focus.")}</h2>
-<p class="lead">{T("Lagune, See, Fluss und Ozean. Jeder Ort mit eigenem Wasser, Licht und Leben.", "Lagoon, lake, river and ocean. Each with its own water, light and life.")}</p>
-</div>
-</div>
-<div class="worlds">
-<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/lagoon.webp" alt="{T("Die Lagune mit Schildkröte, Seepferdchen und Deko", "The lagoon with turtle, seahorse and decor")}" width="640" height="1391" loading="lazy"></div><h3>{T("Lagune", "Lagoon")}</h3><p>{T("Wo alles anfängt", "Where it all begins")}</p></figure>
-<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/lake.webp" alt="{T("Der See mit Frosch, Entenküken, Koi und Axolotl", "The lake with frog, duckling, koi and axolotl")}" width="640" height="1391" loading="lazy"></div><h3>{T("See", "Lake")}</h3><p>{T("Schilf, Seerosen und ein Frosch", "Reeds, water lilies and a frog")}</p></figure>
-<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/map.webp" alt="{T("Die Weltkarte mit Lagune, See, Fluss, Ozean und Korallenriff", "The world map with lagoon, lake, river, ocean and coral reef")}" width="640" height="1391" loading="lazy"></div><h3>{T("Deine Welt", "Your world")}</h3><p>{T("Fluss und Ozean warten schon auf der Karte", "River and ocean are already waiting on the map")}</p></figure>
-<figure class="world reveal"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/reef.webp" alt="{T("Das Korallenriff mit seinen Bewohnern", "The coral reef with its residents")}" width="640" height="1391" loading="lazy"></div><h3>{T("Korallenriff", "Coral reef")}</h3><p>{T("Eine eigene Welt mit Lagoon Plus", "A world of its own with Lagoon Plus")}</p></figure>
-</div>
-</section>
-
-<section>
-<div class="wrap">
-<div class="section-head reveal">
-<span class="eyebrow">{T("Deine Freunde", "Your friends")}</span>
-<h2>{T("Sie schwimmen herum, besuchen deine Deko und blinzeln dich an.", "They swim around, visit your decor and blink at you.")}</h2>
-</div>
-<div class="friends-stage" aria-hidden="true">
-<img src="{{UP}}assets/img/friends/frog.webp" alt="" width="560" height="486" loading="lazy" class="reveal">
-<img src="{{UP}}assets/img/friends/seaotter.webp" alt="" width="560" height="288" loading="lazy" class="reveal">
-<img src="{{UP}}assets/img/friends/clownfish.webp" alt="" width="560" height="397" loading="lazy" class="reveal">
-<img src="{{UP}}assets/img/friends/whale.webp" alt="" width="560" height="312" loading="lazy" class="reveal">
-</div>
-<div class="avatars">
-{avatars(lang)}
-</div>
-<p class="avatars-note">{T("16 Freunde zum Freischalten, jeder an seinem Ort. Weitere kommen mit Updates.", "16 friends to unlock, each in its own place. More arrive with updates.")}</p>
-</div>
-</section>
-
-<section class="alt">
-<div class="wrap">
-<div class="section-head reveal">
-<span class="eyebrow">{T("Mehr als ein Timer", "More than a timer")}</span>
-<h2>{T("Kleine Dinge, die dich dranbleiben lassen.", "Little things that keep you going.")}</h2>
-</div>
-<div class="bento">
-<div class="tile watery s4 reveal">
-<h3>{T("Auf dem Sperrbildschirm und in der Dynamic Island", "On the Lock Screen and in the Dynamic Island")}</h3>
-<p>{T("Dein Begleiter bleibt bei dir, auch wenn das Handy liegt. Dazu Widgets für Home- und Sperrbildschirm.", "Your companion stays with you even while your phone rests. Plus widgets for the Home and Lock Screen.")}</p>
-<div class="art">
-<div class="island"><img src="{{UP}}assets/img/avatars/turtle.webp" alt="" width="52" height="52"><div class="t">{T("Fokus", "Focus")}<span>{T("mit Schildkröte", "with Turtle")}</span></div><div class="time">18:42</div></div>
-<div class="widget-row">
-<div class="widget"><small>{T("Heute", "Today")}</small><b>75 min</b><div class="bar"><i></i></div><img src="{{UP}}assets/img/friends/turtle.webp" alt=""></div>
-<div class="widget"><small>{T("Serie", "Streak")}</small><b>13 {T("Tage", "days")}</b><div class="bar"><i style="width:90%"></i></div><img src="{{UP}}assets/img/friends/frog.webp" alt="" style="width:64px"></div>
-</div>
-</div>
-</div>
-<div class="tile s2 reveal">
-<h3>{T("Flaschenpost", "Messages in a bottle")}</h3>
-<p>{T("Manchmal bringt dein Begleiter eine Nachricht mit. Manche schreibt jeder Freund selbst.", "Sometimes your companion brings back a note. Some are written by each friend itself.")}</p>
-<img class="note-card" src="{{UP}}assets/img/shots/{lang}/note.webp" alt="{T("Eine Flaschenpost von der Schildkröte", "A message in a bottle from the turtle")}" width="700" height="673" loading="lazy">
-</div>
-<div class="tile s3 reveal">
-<h3>{T("Statistik, die sich füllt", "Stats that fill up")}</h3>
-<p>{T("Ein Tagesziel wie ein kleines Becken, Serien und eine Wochenkarte zum Teilen.", "A daily goal that fills like a little tank, streaks and a week card to share.")}</p>
-<div class="cut-phone"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/stats.webp" alt="{T("Die Statistik mit Tagesziel, Serie und Wochenverlauf", "The stats with daily goal, streak and the week")}" width="640" height="1391" loading="lazy"></div></div>
-</div>
-<div class="tile s3 reveal">
-<h3>{T("Richte deine Lagune ein", "Make it yours")}</h3>
-<p>{T("Zieh Deko über den Sand, dreh sie um oder verstau sie. Deine Freunde kommen vorbei und schauen sie sich an.", "Drag decor across the sand, turn it around or put it away. Your friends drop by to take a look.")}</p>
-<div class="cut-phone"><div class="phone"><img src="{{UP}}assets/img/shots/{lang}/arrange.webp" alt="{T("Der Einrichten-Modus im See", "Arrange mode in the lake")}" width="640" height="1391" loading="lazy"></div></div>
-</div>
-<div class="tile s6 sleep reveal">
-<div class="copy">
-<h3>{T("Apps schlafen, bis du wieder auftauchst", "Apps sleep until you surface again")}</h3>
-<p>{T("Während du dich fokussierst, legt sich die Lagune über die Apps, die dich rausziehen. In jeder Pause sind sie wieder da. Das läuft freiwillig über Apples Bildschirmzeit, und welche Apps du wählst, sieht nicht einmal FocusLagoon.", "While you focus, the lagoon settles over the apps that pull you away. Every break, they’re back. It’s optional and runs on Apple’s Screen Time, and not even FocusLagoon sees which apps you pick.")}</p>
-</div>
-<div class="phone shield-phone" role="img" aria-label="{T("Eine schlafende App: Deine Schildkröte taucht noch mit dir. Diese App wartet am Ufer, bis ihr um 09:58 auftaucht.", "A sleeping app: Your turtle is still diving with you. This app waits on the shore until you surface at 9:58 AM.")}">
-<div class="shield">
-<img src="{{UP}}assets/img/avatars/turtle.webp" alt="" width="64" height="64" loading="lazy">
-<span class="t">{T("Deine Schildkröte taucht noch mit dir", "Your turtle is still diving with you")}</span>
-<span class="s">{T("Diese App wartet am Ufer, bis ihr um 09:58 auftaucht.", "This app waits on the shore until you surface at 9:58 AM.")}</span>
-<span class="btn">{T("Zurück zur Lagune", "Back to the lagoon")}</span>
-<span class="need">{T("Ich brauche sie", "I need it")}</span>
-</div>
-</div>
-</div>
-<div class="tile watery s4 ipad reveal">
-<h3>{T("Auch auf dem iPad", "On iPad, too")}</h3>
-<p>{T("Mit eigenem Layout für den großen Bildschirm, im Hoch- und im Querformat. Dein Fortschritt kommt über iCloud mit.", "With a layout of its own for the big screen, in portrait and landscape. Your progress comes along through iCloud.")}</p>
-<div class="tablet"><img src="{{UP}}assets/img/shots/{lang}/ipad.webp" alt="{T("FocusLagoon auf dem iPad: eine laufende Fokussitzung im Querformat", "FocusLagoon on iPad: a running focus session in landscape")}" width="1400" height="1050" loading="lazy"></div>
-</div>
-<div class="tile night s2 reveal">
-<span class="plus-tag">Lagoon Plus</span>
-<h3>{T("Nachtmodus", "Night mode")}</h3>
-<p>{T("Die ganze App dunkel, jeder Ort bei Nacht. Oder automatisch, so wie dein Gerät eingestellt ist.", "The whole app in the dark, every place at night. Or automatically, following your device.")}</p>
-<div class="cut-phone"><div class="phone"><img src="{{UP}}assets/img/shots/night.webp" alt="{T("Der Fluss bei Nacht", "The river at night")}" width="640" height="1391" loading="lazy"></div></div>
-</div>
-</div>
-</div>
-</section>
-
-{water_open("plus", swimmer("pufferfish", "far slow"))}
-<div class="wrap">
-<div class="plus-card reveal">
-<div class="copy">
-<span class="eyebrow">Lagoon Plus</span>
-<h2>{T("Tauch tiefer ein.", "Dive deeper.")}</h2>
-<p>{T("Optional, für alle, die mehr wollen und FocusLagoon unterstützen möchten.", "Optional, for everyone who wants more and would like to support FocusLagoon.")}</p>
-<ul class="perks">
-<li><span class="pearl"></span>{T("Das Korallenriff: eine eigene Welt mit sechs Freunden", "The coral reef: a world of its own with six friends")}</li>
-<li><span class="pearl"></span>{T("Doppelte Perlen und jeden Monat ein Perlengeschenk", "Double pearls and a pearl gift every month")}</li>
-<li><span class="pearl"></span>{T("Tiefe Einblicke: wann, mit wem und woran du am besten fokussierst", "Deep insights: when, with whom and on what you focus best")}</li>
-<li><span class="pearl"></span>{T("Mehr Klänge, Nachtmodus, das Perlmutt-Icon und die Sandbank-Leiste fürs iPhone", "More sounds, night mode, the mother-of-pearl icon and the Sandbank tab bar on iPhone")}</li>
-</ul>
-<div class="plans"><span>{T("Monatlich", "Monthly")}</span><span>{T("Jährlich · 1 Woche gratis", "Yearly · 1 week free")}</span><span>{T("Schüler & Studenten", "Pupils & students")}</span><span>{T("Einmal für immer", "Once for life")}</span></div>
-</div>
-<div class="pic" role="img" aria-label="{T("Das Korallenriff mit seinen Bewohnern", "The coral reef with its residents")}"></div>
-</div>
-</div>
-{water_close()}
-
-<section>
-<div class="wrap">
-<div class="section-head reveal">
-<span class="eyebrow">{T("Versprochen", "Promise")}</span>
-<h2>{T("Deine Daten bleiben bei dir.", "Your data stays with you.")}</h2>
-</div>
-<div class="promise">
-<div class="reveal">{ICON_NO_ACCOUNT}<h3>{T("Kein Konto", "No account")}</h3><p>{T("Einfach öffnen und loslegen. Keine Anmeldung, keine E-Mail.", "Just open it and start. No sign-up, no email.")}</p></div>
-<div class="reveal">{ICON_NO_ADS}<h3>{T("Keine Werbung", "No ads")}</h3><p>{T("Nichts, was dich ablenkt. Kein Tracking über andere Apps.", "Nothing to distract you. No tracking across other apps.")}</p></div>
-<div class="reveal">{ICON_DEVICE}<h3>{T("Auf deinem Gerät", "On your device")}</h3><p>{T("Fortschritt und Aufgaben bleiben auf deinem iPhone oder iPad und in deiner eigenen iCloud.", "Progress and tasks stay on your iPhone or iPad and in your own iCloud.")}</p></div>
-</div>
-<p class="center" style="text-align:center;margin-top:28px"><a href="{{UP}}{PAGES["privacy"][0 if de else 1]}">{T("Zur Datenschutzerklärung", "Read the privacy policy")}</a></p>
-</div>
-</section>
-
-{water_open("final", swimmer("clownfish", "near") + swimmer("turtle", "back"))}
-<div class="wrap reveal">
-<img class="icon" src="{{UP}}assets/icon-256.png" alt="" width="116" height="116">
-<h2>{T("Bereit für deine erste Sitzung?", "Ready for your first session?")}</h2>
-<p class="lead">{T("Dein erster Freund wartet schon in der Lagune.", "Your first friend is already waiting in the lagoon.")}</p>
-{store_button(lang)}
-<p class="note">{T("Für iPhone und iPad · In 7 Sprachen: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch und Japanisch", "For iPhone and iPad · In 7 languages: English, German, Spanish, French, Italian, Portuguese and Japanese")}</p>
-</div>
-{water_close()}
-"""
-
-
-HOME = {"de": home("de"), "en": home("en")}
+HOME = {lang: dive.home(lang, store_button, (ICON_NO_ACCOUNT, ICON_NO_ADS, ICON_DEVICE)) for lang in ("de", "en")}
 
 # ---------------------------------------------------------------------------
 # Privacy
@@ -636,7 +458,7 @@ SUPPORT = {
     "de": f"""
 <h1>Support</h1>
 <div class="contact">
-<img class="avatar" src="{{UP}}assets/img/avatars/seaOtter.webp" alt="" width="66" height="66">
+<img class="avatar" src="{{UP}}assets/art/faces/sea-otter.webp" alt="" width="66" height="66">
 <div><b>Schreib mir einfach.</b><span>Ich lese jede Nachricht und antworte meist innerhalb von ein, zwei Tagen.</span></div>
 <a class="pebble mailbtn" href="#">{ICON_MAIL}E-Mail schreiben</a>
 </div>
@@ -658,7 +480,7 @@ SUPPORT = {
     "en": f"""
 <h1>Support</h1>
 <div class="contact">
-<img class="avatar" src="{{UP}}assets/img/avatars/seaOtter.webp" alt="" width="66" height="66">
+<img class="avatar" src="{{UP}}assets/art/faces/sea-otter.webp" alt="" width="66" height="66">
 <div><b>Just write to me.</b><span>I read every message and usually reply within a day or two.</span></div>
 <a class="pebble mailbtn" href="#">{ICON_MAIL}Send an email</a>
 </div>
@@ -703,36 +525,36 @@ CONTENT = {"home": HOME, "privacy": PRIVACY, "terms": TERMS, "support": SUPPORT,
 
 def not_found():
     base = "/focuslagoon/"
-    html = f"""<!DOCTYPE html>
+    main = shallows("lost", "de", base, f"""<h1>Hier schwimmt nichts.</h1>
+<p>Diese Seite gibt es nicht. <span class="aside" lang="en">This page doesn’t exist.</span></p>
+<p class="actions"><a class="pebble" href="{base}">Zur Startseite</a> <a class="pebble ghost" href="{base}en/">Home (English)</a></p>""", "lost")
+    page_html = f"""<!DOCTYPE html>
 <html lang="de" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nicht gefunden – FocusLagoon</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#cdeeea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c4d59" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="{base}assets/favicon.png">
 <link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}">
-<script>document.documentElement.classList.replace("no-js","js");setTimeout(function(){{if(!window.__lagoon)document.documentElement.classList.remove("js")}},2500)</script>
+<link rel="stylesheet" href="{base}assets/night.css?v={NIGHT_VERSION}" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.replace("no-js","js")</script>
 </head>
 <body>
 <header class="site-head"><div class="wrap">
-<a class="brand" href="{base}"><img src="{base}assets/icon-256.png" alt="" width="34" height="34">FocusLagoon</a>
+<a class="brand" href="{base}"><img src="{base}assets/art/icon.webp" alt="" width="34" height="34">FocusLagoon</a>
 </div></header>
 <main>
-{water_open("page-hero lost")}
-<div class="wrap">
-<img class="buddy" src="{base}assets/img/friends/pufferfish.webp" alt="" width="260" height="224">
-<h1>Hier schwimmt nichts.</h1>
-<p>Diese Seite gibt es nicht. · This page doesn’t exist.</p>
-<p class="actions"><a class="pebble" href="{base}">Zur Startseite</a> <a class="pebble ghost" href="{base}en/">Home (English)</a></p>
-</div>
-{water_close()}
+{main}
 </main>
 <script src="{base}assets/site.js?v={JS_VERSION}" defer></script>
+<script type="module" src="{base}assets/page.js?v={LIVE_VERSION}"></script>
 </body>
 </html>
 """
-    (ROOT / "404.html").write_text(html, encoding="utf-8")
+    (ROOT / "404.html").write_text(page_html, encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -741,5 +563,9 @@ if __name__ == "__main__":
         for lang in ("de", "en"):
             title, desc = META[key][lang]
             page(key, lang, title, desc, texts[lang])
+    # Files exported on Rive's free plan carry its watermark; on a public page that needs a paid plan and a new export.
+    marked = [f.stem.split(".")[0] for f in sorted((ROOT / "assets/rive").glob("*/*.riv.gz")) if b"Watermark" in gzip.decompress(f.read_bytes())]
+    if marked:
+        print(f"before going live: {len(marked)} Rive files come from the free plan (watermark inside), export them again on a paid plan")
     missing = [k for k, val in OWNER.items() if not val]
     print("built", 2 * len(CONTENT), "pages; still empty:", ", ".join(missing) or "nothing")
