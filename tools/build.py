@@ -230,6 +230,7 @@ def page(key, lang, title, description, body):
 {chr(10).join(nav_items)}
 </nav>
 </div></header>
+<i class="tint" aria-hidden="true"></i>
 <main>
 {main}
 </main>

@@ -67,6 +67,11 @@ p { margin: 0 0 14px; }
 mark.todo { background: var(--todo); color: inherit; padding: 0 4px; border-radius: 5px; }
 
 /* ---------- Header ---------- */
+/* Safari on iPhone and iPad paints the strip behind the clock in the colour of whatever is fixed to the top edge.
+   This sliver tells it: the water up there, or the paper once the header has its background. Safari overlooks it below 5px. */
+.tint { display: none; position: fixed; inset: 0 0 auto; height: 6px; z-index: 21; pointer-events: none; background-color: var(--water-top); }
+.site-head.scrolled + .tint { background-color: var(--sand50); }
+@supports (-webkit-touch-callout: none) { .js .tint { display: block; } }
 .site-head { position: sticky; top: 0; z-index: 20; transition: background-color .3s ease, box-shadow .3s ease; }
 .site-head.scrolled, .no-js .site-head {
   background: rgba(250, 247, 241, .82); box-shadow: 0 6px 24px rgba(16, 51, 58, .08);

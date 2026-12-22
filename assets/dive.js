@@ -133,12 +133,21 @@ function glide(now) {
 }
 const move = () => { if (swimmer && bounds && !gliding) { gliding = true; before = performance.now(); requestAnimationFrame(glide); } };
 
+/* Safari on the iPhone paints the strip behind the clock like whatever is fixed to the top edge (.tint), but it looks at
+   the colour of each element only once. So while the water changes, it gets a fresh one now and then. */
+let tint = CSS.supports('-webkit-touch-callout', 'none') ? $('.tint') : null, tinted = '', tinting = 0;
+function retint() {
+  tinting = 0; const colour = waterAt(scrollY + 3); if (colour === tinted) return;
+  const next = tint.cloneNode(); next.style.backgroundColor = tinted = colour; tint.replaceWith(next); tint = next;
+}
 let due = false, shown = '';
 function dive() {
   due = false; if (!bounds) return;
   const y = scrollY, colour = waterAt(y + 31), m = metres = Math.max(0, Math.round(depthAt(y)));
   head.style.setProperty('--here', y > 6 ? colour : 'transparent'); head.classList.toggle('scrolled', y > 6);
   document.body.classList.toggle('deep-down', night || y + 31 > bounds[2].y - 420);
+  document.body.classList.toggle('below', y > innerHeight * 3);
+  if (tint && !tinting) tinting = setTimeout(retint, 120);
   if (colour !== shown) { shown = colour; for (const t of themes) t.content = colour; }
   const text = m.toLocaleString(root.lang); if (number.textContent !== text) number.textContent = text;
   gauge.classList.toggle('there', y > innerHeight * (wide.matches ? 0.4 : 0.78)); /* on phones it is the turtle's little boat: it comes when the turtle does */

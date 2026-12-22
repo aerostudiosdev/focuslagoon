@@ -14,7 +14,9 @@
   --paper: linear-gradient(170deg, #f8ebcd, #ecd6a8);
 }
 
-.dive { background: var(--sea-10); }
+.dive { background: var(--sky-1); } /* what shows when the page is pulled beyond its end: sky above, sea floor below */
+.dive.below { background: var(--bed-1); }
+.dive .tint { background-color: var(--sky-1); }
 .dive main { position: relative; overflow: clip; }
 .zone { position: relative; isolation: isolate; background: linear-gradient(var(--a), var(--b)); }
 .dive h2 { font-size: clamp(31px, 4.4vw, 52px); line-height: 1.08; margin: 0 0 16px; text-wrap: balance; }

@@ -18,7 +18,15 @@
   /* The header is clear over the water and gets a background once the page has moved. */
   var head = doc.querySelector(".site-head");
   var ticking = false;
-  function onScroll() { ticking = false; head.classList.toggle("scrolled", (window.scrollY || 0) > 8); }
+  function onScroll() {
+    ticking = false;
+    var moved = (window.scrollY || 0) > 8;
+    if (moved === head.classList.contains("scrolled")) return;
+    head.classList.toggle("scrolled", moved);
+    /* Safari on the iPhone reads the colour behind the clock only from an element it has not seen yet (style.css, .tint). */
+    var tint = doc.querySelector(".tint");
+    if (tint && !doc.body.classList.contains("dive")) tint.parentNode.replaceChild(tint.cloneNode(), tint);
+  }
   if (head) {
     window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     onScroll();
