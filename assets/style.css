@@ -140,6 +140,9 @@ a.pebble.ghost:hover, a.pebble.ghost:active { transform: translateY(-1px); box-s
 .pal canvas { opacity: 0; }
 .pal.live canvas { opacity: 1; }
 .pal.live img { opacity: 0; }
+.pal picture img, picture.decor img { display: block; width: 100%; height: 100%; }
+/* Decor from 1.1 on: what swims or rises around it is drawn beyond its square (tools/art.html, assets/rive/stage.js). */
+.lively[data-kind=decor] > canvas { inset: auto auto 0 -15%; width: 130%; height: 135%; }
 .decor { position: absolute; left: var(--x); bottom: var(--b); width: calc(var(--s) * var(--k, 1)); height: auto; translate: -50% 0; scale: var(--f, 1) 1; }
 .sandlight { fill: none; stroke: var(--sand-line); stroke-width: 3; }
 .ripple { fill: none; stroke: var(--sand-ripple); stroke-width: 2.400; stroke-linecap: round; }

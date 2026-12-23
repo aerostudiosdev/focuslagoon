@@ -140,7 +140,7 @@ def shallows(scene, lang, up, inner, cls=""):
     f = dive.BY_ID[who]
     lines = html.escape(json.dumps(f[lang]["lines"], ensure_ascii=False))
     sand = "".join(
-        f'<img class="decor{" roomy" if mx is None else ""}" src="{up}assets/art/decor/{name}.webp" alt="" width="360" height="360" decoding="async" style="--x:{x}%;{f"--mx:{mx}%;" if mx is not None else ""}--b:{foot};--s:{size}px">'
+        dive.decor_image(name, "roomy" if mx is None else "", f"--x:{x}%;{f'--mx:{mx}%;' if mx is not None else ''}--b:{foot};--s:{size}px", up=up, lazy="")
         for name, x, foot, size, mx in pieces)
     return f"""<div class="{" ".join(filter(None, ["water page-hero", cls]))}">{bubbles()}<div class="shore" aria-hidden="true">{scenery.shore()}{sand}</div>
 <div class="wrap">

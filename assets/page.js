@@ -1,7 +1,7 @@
 /* FocusLagoon website, text pages: the friend at the top comes to life and answers a tap, and the water makes bubbles.
    The pages work without it; nothing is stored and nothing is fetched from anywhere but this site. */
 const version = new URL(import.meta.url).search;
-const [{ start }, { bubbles, greet, nextLine }] = await Promise.all([import(`./live.js${version}`), import(`./talk.js${version}`)]);
+const [{ start, nightfall }, { bubbles, greet, nextLine }] = await Promise.all([import(`./live.js${version}`), import(`./talk.js${version}`)]);
 
 const water = document.querySelector('.water');
 for (const friend of document.querySelectorAll('.buddy')) {
@@ -15,4 +15,5 @@ water?.addEventListener('pointerdown', (e) => {
   if (e.target.closest('a, button, .pal')) return;
   const r = water.getBoundingClientRect(); bubbles(water, e.clientX - r.left, e.clientY - r.top);
 });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => nightfall(e.matches));
 start();

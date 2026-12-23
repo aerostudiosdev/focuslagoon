@@ -1,7 +1,7 @@
 /* FocusLagoon website, home page: everything on the dive that moves or answers.
    No tracking, no cookies, nothing stored, nothing fetched from anywhere but this site. */
 const version = new URL(import.meta.url).search;
-const [{ calm, STATE, pal, canLive, fetchPal, start }, talk] = await Promise.all([import(`./live.js${version}`), import(`./talk.js${version}`)]);
+const [{ calm, STATE, LOOK, pal, canLive, fetchPal, nightfall, start }, talk] = await Promise.all([import(`./live.js${version}`), import(`./talk.js${version}`)]);
 const { bubbles, nextLine: lineOf } = talk;
 
 const root = document.documentElement;
@@ -15,7 +15,8 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const later = (ms) => new Promise((done) => setTimeout(done, ms));
 const words = (el) => JSON.parse($('script.words', el).textContent);
 const FRIENDS = JSON.parse($('#friends-data').textContent);
-const still = (riv) => `${up}assets/art/friends/${riv}.webp`;
+/** The picture of a friend, with its night if it has one. */
+const still = (riv) => `<picture>${FRIENDS[idOf(riv)]?.d ? `<source class="night-pic" media="${nightSheet.media}" srcset="${up}assets/art/friends/${riv}-night.webp">` : ''}<img src="${up}assets/art/friends/${riv}.webp" alt=""></picture>`;
 root.classList.add('alive');
 
 /** A friend that was tapped is happy and says its next line (or the given one). */
@@ -34,7 +35,7 @@ function showNight(on) {
   }
   nightSwitch.setAttribute('aria-checked', on);
   sun.dayLabel ??= sun.getAttribute('aria-label'); sun.setAttribute('aria-label', on ? sun.dataset.day : sun.dayLabel);
-  colours = null; dive();
+  colours = null; nightfall(on); dive();
 }
 function flipNight() {
   byHand = true;
@@ -81,6 +82,20 @@ function depthAt(y) {
   return b ? mix(a.m, b.m, (probe - a.y) / Math.max(1, b.y - a.y)) : a.m;
 }
 
+/* ---------- How friends turn and where they look ---------- */
+const MIDDLE = 230; /* ms: a friend that turns by itself looks the same mirrored at this moment */
+/** Turns `f` to its `face`: its own way if its drawing can (from 1.1 on), otherwise with a quick roll. */
+function swing(f, now, dt, pace) {
+  const p = f.el.pal; f.turn ??= 1;
+  if (!p?.acts) { f.turn = mix(f.turn, f.face, 1 - Math.exp(-dt * pace)); return; }
+  const there = Math.sign(f.turn) === f.face;
+  if (there) { f.turn = f.face; if (f.middle) { f.middle = 0; p.turn(false); } }
+  else if (!f.middle) { f.middle = now + MIDDLE; p.turn(true); }
+  else if (now >= f.middle) { f.middle = 0; f.turn = f.face; p.turn(false); }
+}
+/** From a friend `size` wide to something `dx`, `dy` away. What touches it already, it needn't look for. */
+const lookTo = (dx, dy, face, size) => (Math.hypot(dx, dy) < size * 0.4 ? LOOK.free : Math.abs(dy) > Math.abs(dx) * 1.1 ? (dy < 0 ? LOOK.up : LOOK.down) : dx * face < 0 ? LOOK.back : LOOK.ahead);
+
 /* ---------- The turtle dives along ---------- */
 const COMMENTS = de
   ? { 0: 'Das Wasser ist herrlich. Kommst du mit?', 30: 'Komm, ich zeig dir meine Lieblingsorte.', 180: 'Hier draußen kenne ich jeden.', 420: 'Pst. Hier schlafen gerade ein paar Apps.', 1600: 'Hier unten leuchtet jeder ein bisschen.', 2900: 'Was ich weiß, bleibt unter uns.', 3800: 'Tiefer geht’s nicht. Jedenfalls nicht beim Scrollen.' }
@@ -103,7 +118,7 @@ if (canLive && diver) {
   diver.addEventListener('click', speak); diver.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); speak(); } });
 }
 if (!swimmer && diver) { /* it stays up there, so on small screens its picture sits next to the depth */
-  const picture = $('img', diver).cloneNode(); picture.className = 'aboard'; gauge.append(picture);
+  const picture = $('picture, img', diver).cloneNode(true); picture.classList.add('aboard'); gauge.append(picture);
 }
 let gliding = false, before = 0;
 function aim() {
@@ -124,12 +139,20 @@ function glide(now) {
   /* It looks where it swims, and noses up or down with the scroll. */
   if (Math.abs(m.vx) > 60) m.face = m.vx > 0 ? 1 : -1; else if (goal.t > 0.98) m.face = wide.matches ? -1 : 1; else if (goal.t < 0.02) m.face = 1;
   const nose = clamp(m.vy * 0.05, -26, 26) * m.face;
-  m.tilt = mix(m.tilt, nose, 1 - Math.exp(-dt * 6)); m.turn = mix(m.turn ?? 1, m.face, 1 - Math.exp(-dt * 9));
+  m.tilt = mix(m.tilt, nose, 1 - Math.exp(-dt * 6)); swing(m, now, dt, 9);
+  if (Math.abs(m.vy) > 220) { m.ahead = true; m.el.pal?.look(m.vy > 0 ? LOOK.down : LOOK.up); } else if (m.ahead) { m.ahead = false; m.el.pal?.look(LOOK.free); }
   const flip = Math.abs(m.turn) < 0.12 ? 0.12 * Math.sign(m.turn || 1) : m.turn;
   m.el.style.width = `${goal.w}px`;
   m.el.style.transform = `translate3d(${m.x - goal.w / 2}px,${m.y - goal.w / 2}px,0) scale(${m.s}) rotate(${m.tilt.toFixed(2)}deg) scaleX(${flip.toFixed(3)})`;
   const still = Math.hypot(m.vx, m.vy) < 2 && Math.hypot(goal.x - m.x, goal.y - m.y) < 0.6 && Math.abs(goal.s - m.s) < 0.004 && Math.abs(m.turn - m.face) < 0.01 && Math.abs(m.tilt) < 0.2;
   if (still) gliding = false; else requestAnimationFrame(glide);
+}
+/* In between it watches the mouse or the finger. */
+if (swimmer) {
+  let seen = null, soon = 0, bored = 0;
+  const watchIt = () => { soon = 0; if (swimmer.ahead) return; diver.pal?.look(lookTo(seen.x - swimmer.x, seen.y - swimmer.y, swimmer.face, diver.offsetWidth * swimmer.s)); clearTimeout(bored); bored = setTimeout(() => diver.pal?.look(LOOK.free), 2600); };
+  const notice = (e) => { seen = { x: e.clientX, y: e.clientY }; soon ||= setTimeout(watchIt, 180); };
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') notice(e); }, { passive: true }); addEventListener('pointerdown', notice, { passive: true });
 }
 const move = () => { if (swimmer && bounds && !gliding) { gliding = true; before = performance.now(); requestAnimationFrame(glide); } };
 
@@ -146,6 +169,7 @@ function dive() {
   const y = scrollY, colour = waterAt(y + 31), m = metres = Math.max(0, Math.round(depthAt(y)));
   head.style.setProperty('--here', y > 6 ? colour : 'transparent'); head.classList.toggle('scrolled', y > 6);
   document.body.classList.toggle('deep-down', night || y + 31 > bounds[2].y - 420);
+  if (swimmer) pal(diver).dim(y + innerHeight * 0.5 > bounds[4].y); /* from the twilight on it swims in the moonlight */
   document.body.classList.toggle('below', y > innerHeight * 3);
   if (tint && !tinting) tinting = setTimeout(retint, 120);
   if (colour !== shown) { shown = colour; for (const t of themes) t.content = colour; }
@@ -207,9 +231,10 @@ class School {
       const p = this.pointer;
       if (p) {
         const dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy) || 1;
+        f.el.pal?.look(d < 520 ? lookTo(dx, dy, f.face, f.s) : LOOK.free);
         if (f.manner === 'shy' && d < f.s * 1.5) { gx = f.x - (dx / d) * f.s * 2; gy = f.y - (dy / d) * f.s * 2; speed *= 3.4; f.goal = { x: clamp(gx, f.s / 2, this.w - f.s / 2), y: clamp(gy, f.s / 2, this.h - f.s / 2) }; }
         else if (f.manner === 'curious' && d < 460) { gx = p.x - (dx / d) * f.s * 0.62; gy = p.y - (dy / d) * f.s * 0.62; speed *= d > f.s ? 2.2 : 0.8; if (d < f.s * 0.8) speed = 0; }
-      }
+      } else f.el.pal?.look(LOOK.free);
       if (f.rest > 0) { f.rest -= dt; speed = 0; }
       const dx = gx - f.x, dy = gy - f.y, d = Math.hypot(dx, dy) || 1, ease = 1 - Math.exp(-dt * (speed > f.speed * 2 ? 4 : 1.4));
       f.vx += ((dx / d) * speed - f.vx) * ease; f.vy += ((dy / d) * speed * 0.7 - f.vy) * ease;
@@ -217,7 +242,7 @@ class School {
       for (const o of this.fish) if (o !== f) { const ox = f.x - o.x, oy = f.y - o.y, od = Math.hypot(ox, oy) || 1, room = (f.s + o.s) * 0.36; if (od < room) { f.vx += (ox / od) * (room - od) * dt * 1.6; f.vy += (oy / od) * (room - od) * dt * 1.6; } }
       f.x = clamp(f.x + f.vx * dt, f.s * 0.3, this.w - f.s * 0.3); f.y = clamp(f.y + f.vy * dt, f.s * 0.3, this.h - f.s * 0.3);
       if (Math.abs(f.vx) > 5) f.face = Math.sign(f.vx);
-      f.turn = mix(f.turn, f.face, 1 - Math.exp(-dt * 6)); f.tilt = mix(f.tilt, clamp(f.vy * 0.35, -16, 16) * f.face, 1 - Math.exp(-dt * 3));
+      swing(f, now, dt, 6); f.tilt = mix(f.tilt, clamp(f.vy * 0.35, -16, 16) * f.face, 1 - Math.exp(-dt * 3));
       this.put(f);
     }
     requestAnimationFrame((t) => this.step(t));
@@ -232,6 +257,8 @@ const schools = Object.fromEntries($$('.school').map((el) => [el.dataset.school,
 /* Everyone else answers a tap too. */
 function answer(el) { const id = el.dataset.id || idOf(el.dataset.riv); if (id) el.addEventListener('click', () => greet(el, el.dataset.id || idOf(el.dataset.riv))); }
 $$('.who, .on-water, .mate, .strolls, .swims, .peeks').forEach(answer);
+/* In the decor drawn for 1.1 somebody is at home: the octopus in the chest, the little fish in the castle. */
+$$('.bed .lively').forEach((d) => d.addEventListener('click', () => pal(d).tap()));
 
 /* ---------- 5 m: a little focus session to try ---------- */
 {
@@ -272,7 +299,7 @@ $$('.who, .on-water, .mate, .strolls, .swims, .peeks').forEach(answer);
     if (moved.has(who) || calm) return; moved.add(who);
     const lagoon = schools.lagoon, r = dial.getBoundingClientRect(), z = lagoon.el.getBoundingClientRect(), f = document.createElement('span');
     f.className = 'pal swim in'; f.dataset.riv = w.friends[who].riv; f.dataset.id = who; f.dataset.state = 1; f.dataset.speed = who === 'turtle' ? 34 : 24;
-    f.innerHTML = `<img src="${still(w.friends[who].riv)}" alt="">`; f.style.setProperty('--s', `${innerWidth < 900 ? 96 : 136}px`);
+    f.innerHTML = still(w.friends[who].riv); f.style.setProperty('--s', `${innerWidth < 900 ? 96 : 136}px`);
     lagoon.el.append(f);
     lagoon.join(f, { x: clamp(r.left - z.left + r.width / 2, 80, z.width - 80), y: 40, to: { x: z.width * (0.24 + Math.random() * 0.4), y: z.height * 0.5 } });
     pal(f).update();
@@ -305,7 +332,7 @@ $$('.who, .on-water, .mate, .strolls, .swims, .peeks').forEach(answer);
     for (const f of $$('.pal', inside)) { pal(f).leave(); f.remove(); }
     const pic = $('picture', inside), next = $('picture', orb).cloneNode(true); const img = $('img', next); img.removeAttribute('loading'); pic.replaceWith(next);
     for (const [riv, x, y, s, state] of JSON.parse(orb.dataset.live)) {
-      const f = document.createElement('span'); f.className = 'pal who'; f.dataset.riv = riv; f.dataset.state = state; f.style.cssText = `--x:${x}%;--y:${y}%;--s:${s}%`; f.innerHTML = `<img src="${still(riv)}" alt="">`;
+      const f = document.createElement('span'); f.className = 'pal who'; f.dataset.riv = riv; f.dataset.state = state; f.style.cssText = `--x:${x}%;--y:${y}%;--s:${s}%`; f.innerHTML = still(riv);
       inside.append(f); answer(f); pal(f).update();
     }
     $('h3', about).textContent = $('.orb-name', orb).textContent; $('.into', about).textContent = orb.dataset.into; $('.unlock span', about).textContent = orb.dataset.note;
@@ -354,7 +381,7 @@ $$('.who, .on-water, .mate, .strolls, .swims, .peeks').forEach(answer);
   const next = () => {
     at = (at + 1) % w.letters.length; const [text, from] = w.letters[at];
     $('p', letter).textContent = text; $('footer', letter).textContent = from ? `${de ? '–' : '—'} ${from}` : ''; letter.style.clipPath = w.torn[at % w.torn.length];
-    letter.classList.remove('out'); void letter.offsetWidth; letter.classList.add('out');
+    pal($('.pal', bottle)).tap(); letter.classList.remove('out'); void letter.offsetWidth; letter.classList.add('out');
     bubbles(bottle.parentElement, bottle.offsetLeft + bottle.offsetWidth * 0.9, bottle.offsetTop + bottle.offsetHeight * 0.4, 6);
   };
   bottle.addEventListener('click', next); $('.more').addEventListener('click', next);

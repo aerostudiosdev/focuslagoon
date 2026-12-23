@@ -8,8 +8,13 @@ const able = !calm && !navigator.connection?.saveData && 'OffscreenCanvas' in wi
   && 'transferControlToOffscreen' in HTMLCanvasElement.prototype && typeof WebAssembly === 'object';
 export const STATE = { idle: 0, swim: 1, joy: 2, sad: 3, fly: 4, walk: 5, dive: 6, leap: 7, eat: 8, sleepy: 9 };
 
+/** Where a friend can be told to look (drawings from 1.1 on). */
+export const LOOK = { free: 0, ahead: 1, up: 2, down: 3, back: 4 };
+
 const pals = new Map();
-let worker = null, count = 0, started = false;
+let worker = null, count = 0, started = false, night = matchMedia('(prefers-color-scheme: dark)').matches;
+/** Dusk or dawn: friends that have a night of their own change their light. */
+export function nightfall(on) { night = on; for (const p of pals.values()) p.light(); }
 
 function stage() {
   if (worker) return worker;
@@ -17,7 +22,7 @@ function stage() {
   worker.onmessage = ({ data: m }) => {
     if (m.say === 'off') { for (const p of pals.values()) p.rest(); return; }
     const pal = pals.get(m.id); if (!pal) return;
-    if (m.say === 'here') pal.arrived(); else pal.rest();
+    if (m.say === 'here') pal.arrived(m.acts); else pal.rest();
   };
   worker.onerror = () => { for (const p of pals.values()) p.rest(); };
   return worker;
@@ -31,7 +36,7 @@ const sizes = able ? new ResizeObserver((entries) => { for (const e of entries) 
 
 class Pal {
   constructor(el) {
-    this.el = el; this.id = ++count; this.state = +(el.dataset.state || 1); this.near = false; this.live = false; this.gone = false; this.waiting = [];
+    this.el = el; this.id = ++count; this.state = +(el.dataset.state || 1); this.near = false; this.live = false; this.gone = false; this.acts = false; this.eyes = 0; this.dark = false; this.lit = night;
     el.pal = this; pals.set(this.id, this);
     if (able) { near.observe(el); sizes.observe(el); }
   }
@@ -43,26 +48,35 @@ class Pal {
   }
   enter() {
     const canvas = this.canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
-    const [w, h] = this.pixels(); canvas.width = w; canvas.height = h;
     this.el.append(canvas);
+    const [w, h] = this.pixels(); canvas.width = w; canvas.height = h;
     const off = canvas.transferControlToOffscreen();
-    stage().postMessage({ do: 'add', id: this.id, canvas: off, url: this.url, state: this.el.dataset.kind ? null : this.state, on: true }, [off]);
+    stage().postMessage({ do: 'add', id: this.id, canvas: off, url: this.url, state: this.el.dataset.kind ? null : this.state, night: this.lit, on: true }, [off]);
     this.size = `${w}x${h}`;
   }
-  pixels() { const k = Math.min(2, devicePixelRatio || 1); return [Math.max(2, Math.round(this.el.offsetWidth * k)), Math.max(2, Math.round(this.el.offsetHeight * k))]; }
+  /* The canvas can be larger than its friend's place (style.css, .lively), so what swims by isn't cut off. */
+  pixels() { const k = Math.min(2, devicePixelRatio || 1); return [Math.max(2, Math.round(this.canvas.offsetWidth * k)), Math.max(2, Math.round(this.canvas.offsetHeight * k))]; }
   measure() {
     if (!this.canvas) return; const [w, h] = this.pixels(); const size = `${w}x${h}`;
     if (size !== this.size && w > 2) { this.size = size; stage().postMessage({ do: 'size', id: this.id, w, h }); }
   }
-  arrived() { this.live = true; this.el.classList.add('live'); }
+  arrived(acts) { this.live = true; this.acts = acts; this.el.classList.add('live'); }
   /** Back to the picture: something didn't load. */
   rest() { this.gone = true; this.live = false; this.el.classList.remove('live'); this.canvas?.remove(); }
   /** How it feels: for good, or for `ms` milliseconds. */
   mood(state, ms) { if (!ms) this.state = state; if (this.canvas && !this.gone) stage().postMessage({ do: 'mood', id: this.id, state, ms }); }
-  /** Someone else takes this place. */
-  become(riv, img, state = this.state) {
+  tell(message) { if (this.canvas && !this.gone) stage().postMessage({ ...message, id: this.id }); }
+  /** Day or night: that of the page, or always night where the water is dark. */
+  dim(on) { if (on !== this.dark) { this.dark = on; this.light(); } }
+  light() { const on = night || this.dark; if (on !== this.lit) { this.lit = on; this.tell({ do: 'night', on }); } }
+  look(to) { if (this.acts && to !== this.eyes) { this.eyes = to; this.tell({ do: 'look', to }); } }
+  turn(on) { this.tell({ do: 'turn', on }); }
+  /** Its own answer to a tap. False if its drawing has none. */
+  tap() { if (this.acts) this.tell({ do: 'tap' }); return this.acts; }
+  /** Someone else takes this place. `still`: their picture, as HTML. */
+  become(riv, still, state = this.state) {
     this.leave(); const el = this.el; el.dataset.riv = riv; el.dataset.state = state; el.classList.remove('live');
-    const i = el.querySelector('img'); if (i) i.src = img;
+    el.querySelector('picture, img').outerHTML = still;
     return new Pal(el);
   }
   leave() { near?.unobserve(this.el); sizes?.unobserve(this.el); if (this.canvas && !this.gone) stage().postMessage({ do: 'end', id: this.id }); this.canvas?.remove(); pals.delete(this.id); this.el.pal = null; this.el.classList.remove('live'); }

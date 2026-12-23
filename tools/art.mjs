@@ -11,6 +11,7 @@
  * For every friend and every piece of decor the page uses (tools/art.json) it writes
  *   assets/rive/…/<name>.riv.gz   the Rive file itself, packed, played live on the page
  *   assets/art/…/<name>.webp      a still of it: shown first, and instead of it with Reduce Motion or without JavaScript
+ *   assets/art/…/<name>-night.webp  the same in the moonlight, where the drawing has a night of its own (tools/nights.json)
  * So after new drawings land in the app, this one command puts them on every page. Nothing is ever read from a network.
  */
 import fs from 'node:fs';
@@ -50,21 +51,27 @@ await page.waitForFunction('window.ready');
 const save = (file, data) => { const f = path.join(root, 'assets/art', file); fs.mkdirSync(path.dirname(f), { recursive: true }); const b = Buffer.from(data.split(',')[1], 'base64'); fs.writeFileSync(f, b); return b.length; };
 const pack = (from, to) => { const f = path.join(root, 'assets/rive', `${to}.riv.gz`); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, zlib.gzipSync(fs.readFileSync(path.join(app, 'rive', `${from}.riv`)), { level: 9 })); };
 const log = (what, bytes) => console.log(`${what.padEnd(34)} ${(bytes / 1024).toFixed(1)} KB`);
+/* What has a night of its own (drawings from 1.1 on) also gets a still of it, and the pages know about it from nights.json. */
+const nightsFile = path.join(root, 'tools/nights.json');
+const nights = new Set(fs.existsSync(nightsFile) ? JSON.parse(fs.readFileSync(nightsFile, 'utf8')) : []);
+async function still(name, o) {
+  const { data, box, ownNight } = await page.evaluate((o) => window.still(o), o); log(name, save(`${name}.webp`, data));
+  if (ownNight) { nights.add(name); const { data } = await page.evaluate((o) => window.still(o), { ...o, night: true }); log(`${name}-night`, save(`${name}-night.webp`, data)); }
+  return box;
+}
 const boxesFile = path.join(root, 'tools/boxes.json');
 const boxes = fs.existsSync(boxesFile) ? JSON.parse(fs.readFileSync(boxesFile, 'utf8')) : {};
 
 if (wants('friends')) for (const f of friends.filter((f) => picked(f.id))) {
   const pose = art.poses[f.id] || {};
-  const { data, box } = await page.evaluate((o) => window.still(o), { url: `/app/rive/${f.file}.riv`, size: 520, state: pose.state ?? 1, t: pose.t ?? 1.1 });
-  boxes[f.id] = box; log(`friends/${f.file}`, save(`friends/${f.file}.webp`, data)); pack(f.file, `friends/${f.file}`);
+  boxes[f.id] = await still(`friends/${f.file}`, { url: `/app/rive/${f.file}.riv`, size: 520, state: pose.state ?? 1, t: pose.t ?? 1.1 }); pack(f.file, `friends/${f.file}`);
 }
 if (wants('faces')) for (const f of friends.filter((f) => picked(f.id))) {
   const { data } = await page.evaluate((o) => window.convert(o), { url: `/app/live-activity/${f.id}.png`, width: 168 });
   log(`faces/${f.file}`, save(`faces/${f.file}.webp`, data));
 }
 if (wants('decor')) for (const id of art.decor.filter(picked)) {
-  const { data, box } = await page.evaluate((o) => window.still(o), { url: `/app/rive/decor/${id}.riv`, size: art.big.includes(id) ? 560 : art.small.includes(id) ? 200 : 360, t: 1.1 });
-  boxes[`decor/${id}`] = box; log(`decor/${id}`, save(`decor/${id}.webp`, data));
+  boxes[`decor/${id}`] = await still(`decor/${id}`, { url: `/app/rive/decor/${id}.riv`, size: art.big.includes(id) ? 560 : art.small.includes(id) ? 200 : 360, t: 1.1 });
 }
 if (wants('decor')) for (const id of art.liveDecor.filter(picked)) pack(`decor/${id}`, `decor/${id}`);
 if (wants('worlds')) for (const [id, spec] of Object.entries(art.worlds)) if (picked(id)) for (const night of [false, true]) {
@@ -72,7 +79,7 @@ if (wants('worlds')) for (const [id, spec] of Object.entries(art.worlds)) if (pi
   log(`worlds/${id}${night ? '-night' : ''}`, save(`worlds/${id}${night ? '-night' : ''}.webp`, data));
 }
 if (wants('extras')) for (const x of art.extras.filter((x) => picked(x.to))) {
-  if (x.still) { const { data, box } = await page.evaluate((o) => window.still(o), { url: `/app/rive/${x.from}.riv`, size: x.w, height: x.h, state: x.state ?? null, t: x.t ?? 1.1 }); boxes[x.to] = box; log(x.to, save(`${x.to}.webp`, data)); }
+  if (x.still) boxes[x.to] = await still(x.to, { url: `/app/rive/${x.from}.riv`, size: x.w, height: x.h, state: x.state ?? null, t: x.t ?? 1.1 });
   if (x.live) pack(x.from, x.to);
 }
 /* Screenshots of the app and its icon. Without the folder of raw screenshots the ones on the page stay. */
@@ -90,6 +97,7 @@ if (wants('share')) for (const lang of ['de', 'en']) {
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
   await page.goto(`http://127.0.0.1:${server.address().port}/${lang === 'de' ? '' : 'en/'}index.html`, { waitUntil: 'load' });
   await page.addStyleTag({ content: `
+    .pal canvas { display: none !important; } .pal img { opacity: 1 !important; } /* their stills: nobody blinks in the photo */
     nav, .actions, .note, .lead, .gauge, .cloud-b { display: none !important; } .surface ~ * { visibility: hidden !important; } *, *::before, *::after { animation: none !important; }
     .site-head { top: 16px !important; } .brand { font-size: 29px !important; gap: 14px !important; } .brand img { width: 54px !important; height: 54px !important; border-radius: 14px !important; }
     .surface { min-height: 630px !important; height: 630px; overflow: hidden; --below: 196px !important; --pw: 222px !important; }
@@ -100,4 +108,5 @@ if (wants('share')) for (const lang of ['de', 'en']) {
   await page.screenshot({ path: file, type: 'jpeg', quality: 88 }); log(`share-${lang}.jpg`, fs.statSync(file).size);
 }
 fs.writeFileSync(boxesFile, JSON.stringify(boxes, null, 0).replaceAll('],"', '],\n"') + '\n');
+fs.writeFileSync(nightsFile, JSON.stringify([...nights].sort(), null, 1) + '\n');
 await browser.close(); server.close();

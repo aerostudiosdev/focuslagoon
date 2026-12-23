@@ -36,7 +36,7 @@
   --disc: #f3f6f4; --halo: rgba(220, 232, 240, .1); --isle-far: #26414f; --isle-near: #1f3a43; --isle-tree: #193238; --rock-far: #33505a;
   --sea-1: #1f4f5c; --sea-2: #1a4552; --sea-3: #143a48; --sea-4: #103247; --sea-5: #0e2a44; --sea-6: #0c223d;
   --sea-7: #0a1a33; --sea-8: #081428; --sea-9: #060e20; --sea-10: #040916;
-  --sand: #4d5a54; --sand-deep: #36454a; --sand-far: #2b4147; --sand-line: rgba(230, 242, 240, .18); --sand-ripple: rgba(10, 24, 30, .4); --sand-grain: rgba(10, 24, 30, .45);
+  --sand: #31566a; --sand-deep: #213f4d; --sand-far: #264957; --sand-line: rgba(230, 242, 240, .18); --sand-ripple: rgba(10, 24, 30, .4); --sand-grain: rgba(10, 24, 30, .45);
   --wall-1: #28545a; --wall-2: #173f50; --wall-3: #11354a;
   --bank-1: #20395a; --bank-2: #182d4a;
   --ring: #d8dcd8; --coral: #b95f4a;
@@ -49,7 +49,7 @@
 .dive .site-head { background: color-mix(in srgb, var(--here, transparent) 86%, transparent); }
 .lagoon .steps::before { border-color: rgba(230, 242, 240, .3); }
 .phone > img { filter: brightness(.86); }
-.decor:not(.pal) { filter: brightness(.78) saturate(.9); }
+.decor:not(.pal, .moonlit) { filter: brightness(.78) saturate(.9); }
 .screen.homescreen { background: linear-gradient(#1c4d59, #133b47 60%, #0b2730); color: #e6f2f0; }
 .z { color: #e6f2f0; }
 .shield { background: #1a4752; color: #e6f2f0; }

@@ -28,20 +28,32 @@ function open(url) {
   return files.get(url);
 }
 
-async function add({ id, canvas, url, state, on }) {
-  const actor = { id, canvas, on, state, until: 0, board: null, first: true };
+/** Drawings made for 1.1 have a night of their own: their state machine a second time, called …Night, that begins in the moonlight. */
+function plan(board, night) {
+  const day = board.stateMachineByIndex(0);
+  if (night) for (let i = 1; i < board.stateMachineCount(); i++) { const m = board.stateMachineByIndex(i); if (m.name === `${day.name}Night`) return m; }
+  return day;
+}
+
+async function add({ id, canvas, url, state, night, on }) {
+  const actor = { id, canvas, on, state, night, until: 0, board: null, first: true };
   actors.set(id, actor);
   try {
     const file = await open(url);
     if (!actors.has(id)) return;
     const board = file.defaultArtboard();
-    const machine = new rive.StateMachineInstance(board.stateMachineByIndex(0), board);
+    const machine = new rive.StateMachineInstance(plan(board, actor.night), board);
+    const inputs = {}; for (let i = 0; i < machine.inputCount(); i++) { const x = machine.input(i); inputs[x.name] = x; }
+    if (inputs.night) actor.dusk = inputs.night.asBool();
+    if (inputs.tap) { const nudge = inputs.tap.asTrigger(); actor.tap = () => nudge.fire(); }
     /* Friends have moods, decor (state: null) doesn't. */
     const model = state === null ? null : file.defaultArtboardViewModel(board);
     if (model) {
       const values = model.defaultInstance() || model.instance();
       board.bindViewModelInstance(values); machine.bindViewModelInstance(values);
       actor.mood = values.number('state');
+      /* Such friends also look where they are told, turn round by themselves and have their own answer to a tap. */
+      if (actor.dusk) { const own = values.trigger('tap'); actor.eyes = values.number('look'); actor.round = values.boolean('turn'); actor.tap = () => own.trigger(); }
     }
     Object.assign(actor, { board, machine, renderer: rive.makeRenderer(canvas) });
     if (actor.mood) actor.mood.value = actor.state;
@@ -61,7 +73,7 @@ function paint(actor, seconds, now) {
   r.align(rive.Fit.contain, rive.Alignment.center, { minX: 0, minY: 0, maxX: actor.canvas.width, maxY: actor.canvas.height }, actor.board.bounds);
   actor.board.draw(r);
   r.restore(); r.flush?.();
-  if (actor.first) { actor.first = false; postMessage({ say: 'here', id: actor.id }); }
+  if (actor.first) { actor.first = false; postMessage({ say: 'here', id: actor.id, acts: !!actor.tap }); }
 }
 
 function loop(now) {
@@ -92,5 +104,9 @@ onmessage = ({ data: m }) => {
     if (m.ms) actor.until = performance.now() + m.ms; else { actor.state = m.state; actor.until = 0; }
     if (actor.mood) actor.mood.value = m.state;
   }
+  if (m.do === 'night') { actor.night = m.on; if (actor.dusk) actor.dusk.value = m.on; }
+  if (m.do === 'look' && actor.eyes) actor.eyes.value = m.to;
+  if (m.do === 'turn' && actor.round) actor.round.value = m.on;
+  if (m.do === 'tap') actor.tap?.();
   if (m.do === 'end') { actors.delete(m.id); actor.machine?.delete(); actor.board?.delete(); }
 };

@@ -38,10 +38,13 @@ export function say(el, text) {
   if (calm) setTimeout(() => s.remove(), 4200);
 }
 
-/** Tapped: happy for a moment, a little hop, bubbles, and a line. `water` is where the bubbles rise. */
+const taps = new WeakMap();
+/** Tapped: bubbles, a line, and either its own answer (drawings from 1.1 on, every other time) or joy and a little hop.
+    `water` is where the bubbles rise. */
 export function greet(el, line, water) {
-  pal(el).mood(STATE.joy, 1700);
-  el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
+  const n = (taps.get(el) ?? 0) + 1; taps.set(el, n);
+  el.classList.remove('hop');
+  if (n % 2 === 0 || !pal(el).tap()) { pal(el).mood(STATE.joy, 1700); void el.offsetWidth; el.classList.add('hop'); }
   if (water) { const r = el.getBoundingClientRect(), z = water.getBoundingClientRect(); bubbles(water, r.left - z.left + r.width / 2, r.top - z.top + r.height * 0.4); }
   say(el, line);
 }

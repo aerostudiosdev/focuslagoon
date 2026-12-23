@@ -40,7 +40,7 @@ def torn(seed, w=300, h=200, step=11, fray=2.2):
 
 
 def twilight(lang, T):
-    from home import LETTERS, decor, friend, pal, bubble_shine, picture, BY_ID, ICON_MOON
+    from home import LETTERS, decor, friend, moonlit, pal, bubble_shine, picture, BY_ID, ICON_MOON
     icons = "".join(
         f'<button type="button" class="app" style="--app:{c}" data-app="{n}" aria-label="{T("Eine App", "An app")}">{app_icon(n, c, g, e)}<i class="z" aria-hidden="true">z</i></button>'
         for n, c, g, e in APPS)
@@ -55,11 +55,12 @@ def twilight(lang, T):
         "sleep": T("Fokus starten", "Start focus"), "wake": T("Pause machen", "Take a break"),
         "tap": T("Und jetzt tipp eine App an.", "Now tap one of the apps."), "free": T("In der Pause sind alle wieder wach.", "In the break they’re all awake again."),
     }
-    pieces = [("treasure", "chest", 17, 26, 132), ("arch", "coral-arch", 33, 40, 168), ("anem", "anemone", 49, 20, 120), ("teapot", "teapot", 63, 32, 96), ("dome", "diving-helmet", 77, 18, 122), ("star", "starfish", 45, 7, 58)]
+    pieces = [("treasure", "chest", 17, 26, 132), ("arch", "coral-arch", 33, 40, 168), ("anem", "anemone", 51.5, 21, 120), ("teapot", "teapot", 64.5, 32, 96), ("dome", "diving-helmet", 77, 18, 122), ("star", "starfish", 43, 7, 58)]
     names = {"treasure": T("Schatztruhe", "Treasure chest"), "arch": T("Korallenbogen", "Coral arch"), "anem": T("Anemone", "Anemone"), "teapot": T("Teekanne", "Teapot"), "dome": T("Taucherhelm", "Diving helmet"), "star": T("Seestern", "Starfish")}
     more = {"anem": " roomy", "teapot": " roomy"}  # only where there is room
+    PIECE = '<img src="{{UP}}assets/art/decor/{}.webp" alt="" width="360" height="360" loading="lazy" decoding="async" draggable="false">'
     movable = "".join(
-        f'<button type="button" class="piece{more.get(k, str())}" style="--x:{x}%;--b:{b}%;--s:{s}px" aria-label="{names[k]}"><img src="{{UP}}assets/art/decor/{f}.webp" alt="" width="360" height="360" loading="lazy" decoding="async" draggable="false"></button>'
+        f'<button type="button" class="piece{more.get(k, str())}" style="--x:{x}%;--b:{b}%;--s:{s}px" aria-label="{names[k]}">{moonlit(f"decor/{f}", PIECE.format(f))}</button>'
         for k, f, x, b, s in pieces)
     return f"""
 <section class="zone twilight" id="{T('extras', 'extras')}" data-depth="420" data-name="{T('Dämmerzone', 'Twilight zone')}">
@@ -219,7 +220,7 @@ def floor(lang, T, store):
 <p class="note">{T('Für iPhone und iPad · In 7 Sprachen: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch und Japanisch', 'For iPhone and iPad · In 7 languages: English, German, Spanish, French, Italian, Portuguese and Japanese')}</p>
 </div>
 <div class="grave" aria-hidden="true">{scenery.seabed()}
-{decor('shipwreck', 15, 34, 300, style='--mx:20%')}{decor('glow-coral', 33, 26, 130, live=True, style='--mx:52%')}{decor('lantern', 63, 24, 150, live=True, style='--mx:82%')}{decor('chest', 72, 14, 130, flip=True, style='--mx:70%')}{decor('tube-worms', 84, 30, 140, 'roomy')}{decor('glow-mushrooms', 48, 12, 90, style='--mx:36%')}
+{decor('shipwreck', 15, 34, 300, style='--mx:20%')}{decor('glow-coral', 33, 26, 130, live=True, style='--mx:52%')}{decor('lantern', 63, 24, 150, live=True, style='--mx:82%')}{decor('chest', 72, 14, 130, flip=True, style='--mx:70%', dark=True)}{decor('tube-worms', 84, 30, 140, 'roomy')}{decor('glow-mushrooms', 48, 12, 90, style='--mx:36%')}
 {friend('giantIsopod', 'strolls', 5, '--s:120px;--b:9%')}
 </div>
 </section>"""

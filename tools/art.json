@@ -6,13 +6,13 @@
   "decor": ["anchor", "anemone", "bottle", "brain-coral", "chest", "coconut", "coral", "coral-arch", "diving-helmet", "fan-coral", "giant-clam", "glow-coral", "glow-mushrooms", "lantern", "old-boot", "oyster", "pearl-grotto", "sand-castle", "sand-dollars", "sea-urchin", "seaweed", "shells", "shipwreck", "staghorn-coral", "starfish", "submarine", "teapot", "tube-sponges", "tube-worms", "vent-chimney"],
   "big": ["shipwreck", "lantern", "coral-arch", "submarine", "anchor", "chest", "bottle"],
   "small": ["starfish", "sea-urchin", "shells", "sand-dollars"],
-  "liveDecor": ["bottle", "lantern", "submarine", "glow-coral", "vent-chimney"],
+  "liveDecor": ["bottle", "seaweed", "chest", "sand-castle", "starfish", "shells", "lantern", "submarine", "glow-coral", "vent-chimney"],
   "worlds": {
     "lagoon": {
       "water": ["#CDEEEA", "#8CCFCB", "#4FA3A8"],
       "waterDark": ["#1C4D59", "#133B47", "#0B2730"],
       "floor": ["#DCCAAD", "#EADCC4"],
-      "floorDark": ["#22302F", "#2B3B3A"],
+      "floorDark": ["#1E3A46", "#284855"],
       "layers": [
         { "file": "lagoon-ambience-wide", "w": 1600, "h": 860, "scale": 0.0011628, "at": [860, 1], "on": 860, "night": 0.4 }
       ],

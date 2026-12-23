@@ -14,11 +14,21 @@ async function open(url) {
   return files.get(url);
 }
 
+/** The state machine of a drawing's own night (…Night, drawings from 1.1 on), or null. */
+function moonlit(board) {
+  const day = board.stateMachineByIndex(0).name;
+  for (let i = 1; i < board.stateMachineCount(); i++) if (board.stateMachineByIndex(i).name === `${day}Night`) return board.stateMachineByIndex(i);
+  return null;
+}
+const ownNight = async (url) => !!moonlit((await open(url)).defaultArtboard());
+
 /** Plays `url` (its first artboard) for `t` seconds in the given state, then draws it into `ctx` at x, y, w, h. */
-async function draw(ctx, url, { x = 0, y = 0, w, h, state = null, t = 1.2, flip = false, opacity = 1, fit = 'contain' }) {
+async function draw(ctx, url, { x = 0, y = 0, w, h, state = null, t = 1.2, flip = false, opacity = 1, fit = 'contain', night = false }) {
   const file = await open(url);
   const board = file.defaultArtboard();
-  const machine = new rive.StateMachineInstance(board.stateMachineByIndex(0), board);
+  const machine = new rive.StateMachineInstance((night && moonlit(board)) || board.stateMachineByIndex(0), board);
+  /* Decor from 1.1 on is drawn on 520 x 540 and stands in the square of 400 at the middle of its lower edge. */
+  if (board.bounds.maxX - board.bounds.minX === 520 && board.bounds.maxY - board.bounds.minY === 540) { x -= w * 0.15; y -= h * 0.35; w *= 1.3; h *= 1.35; }
   const model = state === null ? null : file.defaultArtboardViewModel(board);
   if (model) {
     const values = model.defaultInstance() || model.instance();
@@ -55,10 +65,10 @@ function bounds(canvas) {
   return x1 < x0 ? null : [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h].map((n) => +n.toFixed(3));
 }
 
-window.still = async ({ url, size = 520, height = size, state = null, t = 1.2, quality }) => {
+window.still = async ({ url, size = 520, height = size, state = null, t = 1.2, quality, night = false }) => {
   const c = picture(size, height);
-  await draw(c.getContext('2d'), url, { w: size, h: height, state, t });
-  return { data: webp(c, quality), box: bounds(c) };
+  await draw(c.getContext('2d'), url, { w: size, h: height, state, t, night });
+  return { data: webp(c, quality), box: bounds(c), ownNight: await ownNight(url) };
 };
 
 window.convert = async ({ url, width, quality = 0.84, crop = null }) => {
@@ -90,7 +100,8 @@ window.place = async ({ app, spec, night = false, size = 1000, quality = 0.84 })
     g.save(); g.beginPath();
     if (line && l.above) g.rect(0, 0, size, line); else g.rect(0, line, size, size - line);
     g.clip();
-    await draw(g, `${app}/rive/${l.file}.riv`, { x: size / 2 - l.at[0] * k, y: l.at[1] * size - l.on * k, w: l.w * k, h: l.h * k, t: l.t ?? 2.4, opacity: night ? (l.night ?? 1) : 1, fit: 'fill' });
+    const own = await ownNight(`${app}/rive/${l.file}.riv`);
+    await draw(g, `${app}/rive/${l.file}.riv`, { x: size / 2 - l.at[0] * k, y: l.at[1] * size - l.on * k, w: l.w * k, h: l.h * k, t: l.t ?? 2.4, opacity: night && !own ? (l.night ?? 1) : 1, fit: 'fill', night });
     g.restore();
   }
   if (line && night) { g.fillStyle = 'rgba(6,14,34,.42)'; g.fillRect(0, 0, size, line); }
@@ -107,8 +118,9 @@ window.place = async ({ app, spec, night = false, size = 1000, quality = 0.84 })
   for (const d of spec.decor) if (!d.back) await piece(d);
   async function piece(d) {
     const s = d.s * size;
-    g.save(); if (night && !d.glows) g.filter = 'brightness(.72) saturate(.85)';
-    await draw(g, `${app}/rive/decor/${d.id}.riv`, { x: d.x * size - s / 2, y: d.y * size - s, w: s, h: s, t: d.t ?? 1.1, flip: d.flip });
+    const own = await ownNight(`${app}/rive/decor/${d.id}.riv`);
+    g.save(); if (night && !d.glows && !own) g.filter = 'brightness(.72) saturate(.85)';
+    await draw(g, `${app}/rive/decor/${d.id}.riv`, { x: d.x * size - s / 2, y: d.y * size - s, w: s, h: s, t: d.t ?? 1.1, flip: d.flip, night });
     g.restore();
   }
   return { data: webp(c, quality) };

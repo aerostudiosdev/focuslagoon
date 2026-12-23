@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FRIENDS = json.loads((ROOT / "tools/friends.json").read_text(encoding="utf-8"))
 BY_ID = {f["id"]: f for f in FRIENDS}
 BOXES = json.loads((ROOT / "tools/boxes.json").read_text(encoding="utf-8"))
+# Drawings with a night of their own (from 1.1 on), written by tools/art.mjs.
+NIGHTS = set(json.loads((ROOT / "tools/nights.json").read_text(encoding="utf-8")))
 
 # The places in the order the journey opens them. `minutes`: focus time until a place is discovered.
 # `live`: who swims in its bubble, with x, y and size in percent of the bubble (state 0 sits, 1 swims, 5 walks).
@@ -69,25 +71,46 @@ def fmt(n):
     return f"{n:g}"
 
 
+def moonlit(name, img, cls="", style="", up="{UP}"):
+    """The picture `img` of a drawing; one that has a night of its own shows that when it is dark."""
+    if name not in NIGHTS:
+        return img
+    more = (f' class="{cls}"' if cls else "") + (f' style="{style}"' if style else "")
+    return f'<picture{more}><source class="night-pic" media="(prefers-color-scheme: dark)" srcset="{up}assets/art/{name}-night.webp">{img}</picture>'
+
+
 def pal(riv, cls="", state=1, w=520, h=520, kind="friends", style="", eager=False, up="{UP}", alt="", extra=""):
     """A friend: its picture, which assets/live.js swaps for the living one."""
     s = f' style="{style}"' if style else ""
     k = "" if kind == "friends" else f' data-kind="{kind}"'
     load = ' fetchpriority="low"' if eager else ' loading="lazy"'
-    return (f'<span class="pal {cls}" data-riv="{riv}" data-state="{state}"{k}{s}{extra}>'
-            f'<img src="{up}assets/art/{kind}/{riv}.webp" alt="{alt}" width="{w}" height="{h}"{load} decoding="async"></span>')
+    img = moonlit(f"{kind}/{riv}", f'<img src="{up}assets/art/{kind}/{riv}.webp" alt="{alt}" width="{w}" height="{h}"{load} decoding="async">', up=up)
+    cls = f"{cls} lively" if f"{kind}/{riv}" in NIGHTS else cls
+    return f'<span class="pal {cls}" data-riv="{riv}" data-state="{state}"{k}{s}{extra}>{img}</span>'
 
 
 def friend(fid, cls="", state=1, style="", **more):
     return pal(BY_ID[fid]["file"], cls, state, style=style, **more)
 
 
-def decor(name, x, bottom, size, cls="", flip=False, live=False, style=""):
-    """A piece of decor with its foot at `bottom` (percent). `size`: up to 20 a share of the scene's width, above that pixels."""
+def decor(name, x, bottom, size, cls="", flip=False, live=False, style="", dark=False):
+    """A piece of decor with its foot at `bottom` (percent). `size`: up to 20 a share of the scene's width, above that pixels.
+    `dark`: it stands where it is always night."""
     s = f"--x:{fmt(x)}%;--b:{fmt(bottom)}%;--s:{fmt(size)}{'%' if size <= 20 else 'px'};{'--f:-1;' if flip else ''}{style}"
     if live:
         return pal(name, f"decor {cls}", 0, 560, 560, "decor", s)
-    return f'<img class="decor {cls}" src="{{UP}}assets/art/decor/{name}.webp" alt="" width="360" height="360" loading="lazy" decoding="async" style="{s}">'
+    return decor_image(name, cls, s, dark)
+
+
+def decor_image(name, cls, style, dark=False, up="{UP}", lazy=' loading="lazy"'):
+    """The picture of a piece of decor."""
+    def img(suffix="", more=""):
+        return f'<img{more} src="{up}assets/art/decor/{name}{suffix}.webp" alt="" width="360" height="360"{lazy} decoding="async"'
+    if f"decor/{name}" not in NIGHTS:
+        return img(more=f' class="decor {cls}"') + f' style="{style}">'
+    if dark:
+        return img("-night", f' class="decor moonlit {cls}"') + f' style="{style}">'
+    return moonlit(f"decor/{name}", img() + ">", f"decor moonlit {cls}", style, up)
 
 
 def focus_time(minutes, lang):
@@ -200,7 +223,7 @@ def lagoon(lang, T):
 </div>
 <div class="bed" aria-label="{T('Deine Lagune', 'Your lagoon')}" role="img">
 <div class="cliff">{scenery.ledge()}
-{decor('seaweed', 7, 83, 10.5)}{decor('coral', 19.500, 80.500, 10.5)}{decor('chest', 33, 78, 11.5)}{decor('sand-castle', 50.500, 79.500, 11.800)}{decor('starfish', 61, 76, 4.200, 'tilt')}{decor('fan-coral', 71, 81.500, 10.5)}{decor('shells', 13, 75.500, 5.400)}
+{decor('seaweed', 7, 83, 10.5, live=True)}{decor('coral', 19.500, 80.500, 10.5)}{decor('chest', 33, 78, 11.5, live=True)}{decor('sand-castle', 50.500, 79.500, 11.800, live=True)}{decor('starfish', 61, 76, 4.200, 'tilt', live=True)}{decor('fan-coral', 71, 81.500, 10.5)}{decor('shells', 13, 75.500, 5.400, live=True)}
 <div class="on-rock" aria-hidden="true">{decor('tube-sponges', 75.5, 66.4, 7)}{decor('sea-urchin', 74.5, 41, 4.2)}{decor('brain-coral', 70.4, 41.2, 6)}{decor('anchor', 68.5, 21, 9.5)}{decor('anemone', 19, 45.8, 6)}{decor('staghorn-coral', 44, 26.8, 7)}</div>
 <div class="cave">{friend('moray', 'peeks', 1)}</div></div>
 <div class="school home" data-school="lagoon">{friend('mantaRay', 'swim far-off', 1, '--x:62%;--y:10%;--s:190px', extra=' data-speed="16"')}</div>
@@ -249,7 +272,7 @@ def ocean(lang, T):
         groups += f'<div class="home-of"><h3>{p[lang][0]}</h3><div class="faces">{faces}</div></div>'
     w = BY_ID["whale"]
     n = {k: sum(f["kind"] == k for f in FRIENDS) for k in ("pearls", "plus", "support")}
-    data = {f["id"]: {"r": f["file"], "n": f[lang]["name"], "p": price_note(f, lang), "l": f[lang]["lines"]} for f in FRIENDS}
+    data = {f["id"]: {"r": f["file"], "n": f[lang]["name"], "p": price_note(f, lang), "l": f[lang]["lines"], **({"d": 1} if f"friends/{f['file']}" in NIGHTS else {})} for f in FRIENDS}
     return f"""
 <section class="zone ocean" id="{T('freunde', 'friends')}" data-depth="180" data-name="{T('Offener Ozean', 'Open ocean')}">
 <div class="wrap head">
