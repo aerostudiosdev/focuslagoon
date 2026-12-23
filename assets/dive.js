@@ -27,8 +27,9 @@ const idOf = (riv) => Object.keys(FRIENDS).find((id) => FRIENDS[id].r === riv);
 const nightSheet = $('#night'), system = matchMedia('(prefers-color-scheme: dark)');
 const nightSwitch = $('.switch'), sun = $('.sun');
 let night = system.matches, byHand = false;
+const skyNow = () => getComputedStyle(root).getPropertyValue('--sky-1');
 function showNight(on) {
-  night = on;
+  night = on; const was = skyNow();
   if (byHand) {
     nightSheet.media = on ? 'all' : 'not all';
     for (const s of $$('source.night-pic')) s.media = nightSheet.media;
@@ -36,11 +37,13 @@ function showNight(on) {
   nightSwitch.setAttribute('aria-checked', on);
   sun.dayLabel ??= sun.getAttribute('aria-label'); sun.setAttribute('aria-label', on ? sun.dataset.day : sun.dayLabel);
   colours = null; nightfall(on); dive();
+  /* Safari only puts the other stylesheet on a moment later, so the water is read again once it is there. */
+  if (byHand) { let tries = 0; const again = () => { if (skyNow() !== was) { colours = null; dive(); } else if (++tries < 90) requestAnimationFrame(again); }; requestAnimationFrame(again); }
 }
 function flipNight() {
   byHand = true;
   const go = () => showNight(!night);
-  if (document.startViewTransition && !calm) { root.classList.add('night-falls'); document.startViewTransition(go).finished.finally(() => root.classList.remove('night-falls')); } else go();
+  if (document.startViewTransition && !calm) { root.classList.add('night-falls'); document.startViewTransition(go).finished.finally(() => { root.classList.remove('night-falls'); if (tint) { tinted = ''; setTimeout(retint, 60); } }); } else go();
 }
 nightSwitch.addEventListener('click', flipNight); sun.addEventListener('click', flipNight);
 system.addEventListener('change', () => { if (!byHand) showNight(system.matches); });
