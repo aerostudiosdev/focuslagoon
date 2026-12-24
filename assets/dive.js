@@ -183,7 +183,11 @@ function dive() {
   depthMark.style.setProperty('--down', clamp(y / Math.max(1, bounds.end), 0, 1).toFixed(4));
   move();
 }
-const onScroll = () => { if (!due) { due = true; requestAnimationFrame(dive); } };
+let resting = 0;
+const onScroll = () => {
+  gauge.classList.add('going'); clearTimeout(resting); resting = setTimeout(() => gauge.classList.remove('going'), 1600);
+  if (!due) { due = true; requestAnimationFrame(dive); }
+};
 addEventListener('scroll', onScroll, { passive: true });
 const remeasure = () => { measure(); dive(); };
 new ResizeObserver(remeasure).observe($('main')); addEventListener('resize', remeasure);
