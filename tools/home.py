@@ -31,7 +31,7 @@ PLACES = [
      "live": [("salmon", 34, 42, 28, 1), ("catfish", 56, 60, 28, 1), ("beaver", 21.500, 14.600, 19, 0), ("crayfish", 44, 77, 16, 0)]},
     {"id": "ocean", "minutes": 500, "de": ("Ozean", "im Ozean", "Offenes blaues Wasser, so weit du schauen kannst."),
      "en": ("Ocean", "in the ocean", "Open blue water as far as you can see."),
-     "live": [("whale", 20, 24, 42, 1), ("octopus", 56, 52, 28, 1), ("dolphin", 58, 22, 26, 1), ("sunfish", 22, 58, 20, 1)]},
+     "live": [("whale", 20, 30, 42, 1), ("octopus", 57, 54, 27, 1), ("dolphin", 57, 20, 26, 1), ("sunfish", 19, 14, 20, 1)]},
     {"id": "polar", "minutes": 850, "de": ("Eismeer", "im Eismeer", "Oben Eis, darunter klares, kaltes Wasser."),
      "en": ("Polar Sea", "in the polar sea", "Ice above, crisp water below."),
      "live": [("sealPup", 28, 48, 30, 1), ("narwhal", 52, 62, 32, 1), ("penguin", 25, 17.100, 22, 0), ("puffin", 55.400, 15.900, 17, 0)]},
@@ -228,8 +228,8 @@ def lagoon(lang, T):
 </div>
 <div class="bed" aria-label="{T('Deine Lagune', 'Your lagoon')}" role="img">
 <div class="cliff">{scenery.ledge()}
-{decor('seaweed', 7, 83, 10.5, live=True)}{decor('coral', 19.500, 80.500, 10.5)}{decor('chest', 33, 78, 11.5, live=True)}{decor('sand-castle', 50.500, 79.500, 11.800, live=True)}{decor('starfish', 61, 76, 4.200, 'tilt', live=True)}{decor('fan-coral', 71, 81.500, 10.5)}{decor('shells', 13, 75.500, 5.400, live=True)}
-<div class="on-rock" aria-hidden="true">{decor('tube-sponges', 75.5, 66.4, 7)}{decor('sea-urchin', 74.5, 41, 4.2)}{decor('brain-coral', 70.4, 41.2, 6, live=True)}{decor('anchor', 68.5, 21, 9.5)}{decor('anemone', 19, 45.8, 6)}{decor('staghorn-coral', 44, 26.8, 7, live=True)}</div>
+{decor('seaweed', 7, 83, 10.5, live=True)}{decor('coral', 19.500, 80.500, 10.5, live=True)}{decor('chest', 33, 78, 11.5, live=True)}{decor('sand-castle', 50.500, 79.500, 11.800, live=True)}{decor('starfish', 61, 76, 4.200, 'tilt', live=True)}{decor('fan-coral', 71, 81.500, 10.5, live=True)}{decor('shells', 13, 75.500, 5.400, live=True)}
+<div class="on-rock" aria-hidden="true">{decor('tube-sponges', 75.5, 66.4, 7, live=True)}{decor('sea-urchin', 74.5, 41, 4.2, live=True)}{decor('brain-coral', 70.4, 41.2, 6, live=True)}{decor('anchor', 68.5, 21, 9.5, live=True)}{decor('anemone', 19, 45.8, 6, live=True)}{decor('staghorn-coral', 44, 26.8, 7, live=True)}</div>
 <div class="cave">{friend('moray', 'peeks', 1)}</div></div>
 <div class="school home" data-school="lagoon">{friend('mantaRay', 'swim far-off', 1, '--x:62%;--y:10%;--s:190px', extra=' data-speed="16"')}</div>
 </div>

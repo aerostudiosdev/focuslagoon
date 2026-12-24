@@ -6,7 +6,7 @@
   "decor": ["anchor", "anemone", "bottle", "brain-coral", "chest", "coconut", "coral", "coral-arch", "diving-helmet", "fan-coral", "giant-clam", "glow-coral", "glow-mushrooms", "lantern", "old-boot", "oyster", "pearl-grotto", "sand-castle", "sand-dollars", "sea-urchin", "seaweed", "shells", "shipwreck", "staghorn-coral", "starfish", "submarine", "teapot", "tube-sponges", "tube-worms", "vent-chimney"],
   "big": ["shipwreck", "lantern", "coral-arch", "submarine", "anchor", "chest", "bottle"],
   "small": ["starfish", "sea-urchin", "shells", "sand-dollars"],
-  "liveDecor": ["bottle", "seaweed", "chest", "sand-castle", "starfish", "shells", "lantern", "submarine", "glow-coral", "vent-chimney", "brain-coral", "staghorn-coral", "shipwreck", "tube-worms", "glow-mushrooms"],
+  "liveDecor": ["bottle", "seaweed", "chest", "sand-castle", "starfish", "shells", "lantern", "submarine", "glow-coral", "vent-chimney", "brain-coral", "staghorn-coral", "shipwreck", "tube-worms", "glow-mushrooms", "coral", "fan-coral", "tube-sponges", "sea-urchin", "anchor", "anemone"],
   "worlds": {
     "lagoon": {
       "water": ["#CDEEEA", "#8CCFCB", "#4FA3A8"],
