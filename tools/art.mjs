@@ -32,7 +32,7 @@ const friends = JSON.parse(fs.readFileSync(path.join(root, 'tools/friends.json')
 if (!fs.existsSync(path.join(app, 'rive'))) { console.error(`No Rive files in ${app}/rive. Give the app's assets folder as the first argument.`); process.exit(1); }
 
 /* A little server for the page that draws: the website itself, and the app's assets under /app. */
-const types = { '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2', '.mjs': 'text/javascript', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2', '.mjs': 'text/javascript', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   const file = p.startsWith('/app/') ? path.join(app, p.slice(4)) : path.join(root, p);
@@ -42,7 +42,7 @@ const server = http.createServer((req, res) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 
 const puppeteer = (await import('puppeteer').catch(() => import('puppeteer-core'))).default;
-const browser = await puppeteer.launch({ headless: 'shell', executablePath: process.env.CHROME || undefined, args: ['--no-first-run'] });
+const browser = await puppeteer.launch({ headless: 'shell', executablePath: process.env.CHROME || undefined, args: ['--no-first-run', '--enable-gpu', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])] }); // without the graphics card, fine lines appear between small glowing dots
 const page = await browser.newPage();
 page.on('pageerror', (e) => console.error('page:', e.message));
 await page.goto(`http://127.0.0.1:${server.address().port}/tools/art.html`);
@@ -75,7 +75,7 @@ if (wants('decor')) for (const id of art.decor.filter(picked)) {
 }
 if (wants('decor')) for (const id of art.liveDecor.filter(picked)) pack(`decor/${id}`, `decor/${id}`);
 if (wants('worlds')) for (const [id, spec] of Object.entries(art.worlds)) if (picked(id)) for (const night of [false, true]) {
-  const { data } = await page.evaluate((o) => window.place(o), { app: '/app', spec, night });
+  const { data } = await page.evaluate((o) => window.place(o), { app: '/app', id, spec, night });
   log(`worlds/${id}${night ? '-night' : ''}`, save(`worlds/${id}${night ? '-night' : ''}.webp`, data));
 }
 if (wants('extras')) for (const x of art.extras.filter((x) => picked(x.to))) {

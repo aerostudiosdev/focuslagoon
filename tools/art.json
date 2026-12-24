@@ -6,7 +6,7 @@
   "decor": ["anchor", "anemone", "bottle", "brain-coral", "chest", "coconut", "coral", "coral-arch", "diving-helmet", "fan-coral", "giant-clam", "glow-coral", "glow-mushrooms", "lantern", "old-boot", "oyster", "pearl-grotto", "sand-castle", "sand-dollars", "sea-urchin", "seaweed", "shells", "shipwreck", "staghorn-coral", "starfish", "submarine", "teapot", "tube-sponges", "tube-worms", "vent-chimney"],
   "big": ["shipwreck", "lantern", "coral-arch", "submarine", "anchor", "chest", "bottle"],
   "small": ["starfish", "sea-urchin", "shells", "sand-dollars"],
-  "liveDecor": ["bottle", "seaweed", "chest", "sand-castle", "starfish", "shells", "lantern", "submarine", "glow-coral", "vent-chimney"],
+  "liveDecor": ["bottle", "seaweed", "chest", "sand-castle", "starfish", "shells", "lantern", "submarine", "glow-coral", "vent-chimney", "brain-coral", "staghorn-coral", "shipwreck", "tube-worms", "glow-mushrooms"],
   "worlds": {
     "lagoon": {
       "water": ["#CDEEEA", "#8CCFCB", "#4FA3A8"],
@@ -30,7 +30,7 @@
       "water": ["#DDEFD6", "#9CCB9F", "#5C9271"],
       "waterDark": ["#1F3D2C", "#163022", "#0C1E15"],
       "floor": ["#9E8A63", "#B8A47A"],
-      "floorDark": ["#2A2A1E", "#35331F"],
+      "floorDark": ["#1F332E", "#2A423B"],
       "layers": [
         { "file": "lake-shore-wide", "w": 1600, "h": 320, "scale": 0.00115, "at": [820, 0.36], "on": 300, "above": true },
         { "file": "lake-ambience-wide", "w": 1600, "h": 860, "scale": 0.00115, "at": [820, 1], "on": 860, "night": 0.4 }
@@ -47,7 +47,7 @@
       "water": ["#E6F3FA", "#A8CFE2", "#5A8DAE"],
       "waterDark": ["#1E3A4C", "#15293A", "#0B1A26"],
       "floor": ["#A7A59C", "#C6C2B4"],
-      "floorDark": ["#242A2D", "#2E3436"],
+      "floorDark": ["#22384A", "#2F495B"],
       "layers": [
         { "file": "river-bank-wide", "w": 1600, "h": 320, "scale": 0.00115, "at": [820, 0.36], "on": 300, "above": true },
         { "file": "river-ambience-wide", "w": 1600, "h": 860, "scale": 0.00115, "at": [820, 1], "on": 860, "night": 0.4 }
@@ -61,7 +61,7 @@
       "water": ["#C9E8F8", "#5FAEDC", "#22649B"],
       "waterDark": ["#163E63", "#0F2E4C", "#081B30"],
       "floor": ["#D8C39C", "#E8D7B4"],
-      "floorDark": ["#1C2B36", "#253641"],
+      "floorDark": ["#23303F", "#2C3B4D"],
       "layers": [
         { "file": "ocean-ambience-wide", "w": 1600, "h": 860, "scale": 0.0011628, "at": [860, 1], "on": 860, "night": 0.35 }
       ],
@@ -76,38 +76,35 @@
       "skyDark": ["#152B4E", "#2A4A6E"],
       "water": ["#EEF8FC", "#ACD9EC", "#5E9BBE"],
       "waterDark": ["#21465C", "#183648", "#0E2333"],
-      "floor": ["#7D8A96", "#E6EDF2"],
-      "floorDark": ["#1C2A34", "#2A3A46"],
+      "floor": ["#B2D2E5", "#EAF3F9"],
+      "floorDark": ["#24425F", "#2E5273"],
       "layers": [
-        { "file": "polar-ice", "w": 400, "h": 320, "scale": 0.0025, "at": [200, 0.36], "on": 296, "above": true },
-        { "file": "polar-ambience", "w": 400, "h": 860, "scale": 0.0025, "at": [200, 1], "on": 860, "night": 0.3 }
+        { "file": "polar-ice-wide", "w": 1600, "h": 320, "scale": 0.00115, "at": [820, 0.36], "on": 300, "above": true },
+        { "file": "polar-ambience-wide", "w": 1600, "h": 860, "scale": 0.00115, "at": [820, 1], "on": 860, "night": 0.3 }
       ],
       "decor": [
         { "id": "snowy-rock", "x": 0.34, "y": 0.92, "s": 0.19 },
         { "id": "ice-crystal", "x": 0.66, "y": 0.915, "s": 0.17, "glows": true }
-      ],
-      "snow": true,
-      "ground": 0.86
+      ]
     },
     "deepSea": {
       "water": ["#24406E", "#142A52", "#081430"],
       "waterDark": ["#162B50", "#0C1C3A", "#040A1C"],
       "floor": ["#18213A", "#232E4C"],
-      "floorDark": ["#0C1226", "#141C36"],
+      "floorDark": ["#0E1528", "#161F36"],
       "layers": [
-        { "file": "deep-sea-ambience", "w": 400, "h": 860, "scale": 0.0025, "at": [200, 1], "on": 760, "night": 0.8 }
+        { "file": "deep-sea-ambience-wide", "w": 1600, "h": 860, "scale": 0.0011628, "at": [800, 1], "on": 860, "night": 0.8 }
       ],
       "decor": [
         { "id": "glow-coral", "x": 0.35, "y": 0.92, "s": 0.2, "glows": true },
         { "id": "lantern", "x": 0.645, "y": 0.925, "s": 0.27, "glows": true }
-      ],
-      "ground": 0.86
+      ]
     },
     "coralReef": {
       "water": ["#D2F6F1", "#6FD3CF", "#2A9FBE"],
       "waterDark": ["#12485A", "#0C3646", "#06222F"],
       "floor": ["#E2D2B2", "#F1E6CF"],
-      "floorDark": ["#22302F", "#2B3B3A"],
+      "floorDark": ["#253536", "#2F4345"],
       "layers": [
         { "file": "coral-reef-ambience-wide", "w": 1600, "h": 860, "scale": 0.0011628, "at": [800, 1], "on": 860, "night": 0.3 }
       ],

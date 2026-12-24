@@ -49,7 +49,7 @@
 .dive .site-head { background: color-mix(in srgb, var(--here, transparent) 86%, transparent); }
 .lagoon .steps::before { border-color: rgba(230, 242, 240, .3); }
 .phone > img { filter: brightness(.86); }
-.decor:not(.pal, .moonlit) { filter: brightness(.78) saturate(.9); }
+.decor:not(.pal, .moonlit), .piece > img { filter: brightness(.78) saturate(.9); }
 .screen.homescreen { background: linear-gradient(#1c4d59, #133b47 60%, #0b2730); color: #e6f2f0; }
 .z { color: #e6f2f0; }
 .shield { background: #1a4752; color: #e6f2f0; }

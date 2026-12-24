@@ -82,8 +82,8 @@ window.convert = async ({ url, width, quality = 0.84, crop = null }) => {
 
 const mix = (a, b, t) => { const p = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join()})`; };
 
-/** A place as the app shows it: sky and shore where it has them, water, its backdrop, the seabed and some decor. */
-window.place = async ({ app, spec, night = false, size = 1000, quality = 0.84 }) => {
+/** The place `id` as the app shows it: sky and shore where it has them, water, its backdrop, the seabed and some decor. */
+window.place = async ({ app, id, spec, night = false, size = 1000, quality = 0.84 }) => {
   const c = picture(size, size); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
   const line = (spec.line || 0) * size;
   const water = night ? spec.waterDark : spec.water;
@@ -95,6 +95,10 @@ window.place = async ({ app, spec, night = false, size = 1000, quality = 0.84 })
   const wg = g.createLinearGradient(0, line, 0, size);
   wg.addColorStop(0, line ? mix(water[0], water[1], 0.45) : water[0]); wg.addColorStop(0.55, water[1]); wg.addColorStop(1, water[2]);
   g.fillStyle = wg; g.fillRect(0, line, size, size - line);
+  /* The night sky is dimmer behind a shore that has a night of its own, and the whole view where it doesn't. */
+  const shore = spec.layers.find((l) => l.above), dusk = () => { g.fillStyle = 'rgba(6,14,34,.42)'; g.fillRect(0, 0, size, line); };
+  const moonlitShore = shore && await ownNight(`${app}/rive/${shore.file}.riv`);
+  if (line && night && moonlitShore) dusk();
   for (const l of spec.layers) {
     const k = l.scale * size;
     g.save(); g.beginPath();
@@ -104,17 +108,19 @@ window.place = async ({ app, spec, night = false, size = 1000, quality = 0.84 })
     await draw(g, `${app}/rive/${l.file}.riv`, { x: size / 2 - l.at[0] * k, y: l.at[1] * size - l.on * k, w: l.w * k, h: l.h * k, t: l.t ?? 2.4, opacity: night && !own ? (l.night ?? 1) : 1, fit: 'fill', night });
     g.restore();
   }
-  if (line && night) { g.fillStyle = 'rgba(6,14,34,.42)'; g.fillRect(0, 0, size, line); }
-  /* The surface, where the place has a sky: the app's bright line on the water. */
-  if (line) { g.fillStyle = night ? 'rgba(200,230,240,.35)' : 'rgba(255,255,255,.75)'; g.fillRect(0, line - size * 0.002, size, size * 0.004); }
-  /* The seabed: the app's two curves, raised so it fills the round bottom of a bubble. */
-  const u = size / 520, w = 520, top = (spec.ground ?? 0.845) * size - 30 * u;
-  const [shade, base] = night ? spec.floorDark : spec.floor;
-  const ground = (fill, path) => { g.save(); g.translate(0, top); g.scale(u, u); g.fillStyle = fill; g.fill(new Path2D(path)); g.restore(); };
-  ground(shade, `M0 30 Q ${w * .25} 12 ${w * .5} 26 T ${w} 22 V400 H0 Z`);
+  if (line && night && !moonlitShore) dusk();
+  /* The surface, where the place has a sky: a band of water in front and the app's moving crest (400 x 48, crest at 16). */
+  if (line) {
+    const k = shore.scale * size, lip = g.createLinearGradient(0, line, 0, line + 28 * k);
+    lip.addColorStop(0, `${water[1]}8c`); lip.addColorStop(1, `${water[1]}00`); g.fillStyle = lip; g.fillRect(0, line, size, 28 * k);
+    for (let x = size / 2 - 600 * k; x < size; x += 400 * k) await draw(g, `${app}/rive/waterline.riv`, { x, y: line - 16 * k, w: 400 * k, h: 48 * k, t: 1.6, fit: 'fill', opacity: night ? 0.5 : 1 });
+  }
+  /* The seabed as the app draws it (tools/floors), raised so it fills the round bottom of a bubble. */
+  const u = size / 520, top = (spec.ground ?? 0.845) * size - 30 * u;
+  const bed = new Image(); bed.src = `/tools/floors/${id}${night ? '-night' : ''}.svg`; await bed.decode();
+  g.fillStyle = (night ? spec.floorDark : spec.floor)[1]; g.fillRect(0, top + 62 * u, size, size);
+  g.drawImage(bed, 0, top, size, 64 * u);
   for (const d of spec.decor) if (d.back) await piece(d);
-  ground(base, `M0 40 Q ${w * .3} 26 ${w * .6} 38 T ${w} 34 V400 H0 Z`);
-  if (spec.snow) ground(night ? 'rgba(220,235,245,.25)' : '#fff', `M0 40 Q ${w * .3} 26 ${w * .6} 38 T ${w} 34 V44 Q ${w * .6} 48 ${w * .3} 40 T0 48 Z`);
   for (const d of spec.decor) if (!d.back) await piece(d);
   async function piece(d) {
     const s = d.s * size;

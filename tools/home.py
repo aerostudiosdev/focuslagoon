@@ -17,22 +17,24 @@ NIGHTS = set(json.loads((ROOT / "tools/nights.json").read_text(encoding="utf-8")
 
 # The places in the order the journey opens them. `minutes`: focus time until a place is discovered.
 # `live`: who swims in its bubble, with x, y and size in percent of the bubble (state 0 sits, 1 swims, 5 walks).
+# who lives where in the bubble: name, left, top, size (percent of the bubble), state. As in the app, one that floats has the
+# water line at 66 % of its height, one that sits has its perch at 74 %.
 PLACES = [
     {"id": "lagoon", "minutes": 0, "de": ("Lagune", "in der Lagune", "Eine sonnige Bucht mit warmem Sand. Hier beginnt jede Reise."),
      "en": ("Lagoon", "in the lagoon", "A sunny bay with warm sand. Where every journey starts."),
      "live": [("turtle", 24, 34, 34, 1), ("seahorse", 60, 26, 22, 1), ("pufferfish", 66, 52, 20, 1), ("hermitCrab", 44, 76, 15, 0)]},
     {"id": "lake", "minutes": 120, "de": ("See", "im See", "Stilles grünes Wasser, Seerosen und ein leises Froschkonzert."),
      "en": ("Lake", "in the lake", "Still green water, lily pads and a quiet frog chorus."),
-     "live": [("koi", 22, 44, 28, 1), ("axolotl", 54, 60, 26, 1), ("duckling", 42.500, 21.500, 18, 1), ("frog", 26, 24.500, 15, 0)]},
+     "live": [("koi", 22, 44, 28, 1), ("axolotl", 54, 60, 26, 1), ("duckling", 40, 24.100, 18, 1), ("frog", 27.800, 24.200, 15, 0)]},
     {"id": "river", "minutes": 300, "de": ("Fluss", "im Fluss", "Klares, fließendes Wasser über glatten Steinen."),
      "en": ("River", "in the river", "Clear, moving water over smooth stones."),
-     "live": [("salmon", 34, 42, 28, 1), ("catfish", 56, 60, 28, 1), ("beaver", 24, 21, 19, 0), ("crayfish", 44, 77, 16, 0)]},
+     "live": [("salmon", 34, 42, 28, 1), ("catfish", 56, 60, 28, 1), ("beaver", 21.500, 14.600, 19, 0), ("crayfish", 44, 77, 16, 0)]},
     {"id": "ocean", "minutes": 500, "de": ("Ozean", "im Ozean", "Offenes blaues Wasser, so weit du schauen kannst."),
      "en": ("Ocean", "in the ocean", "Open blue water as far as you can see."),
      "live": [("whale", 20, 24, 42, 1), ("octopus", 56, 52, 28, 1), ("dolphin", 58, 22, 26, 1), ("sunfish", 22, 58, 20, 1)]},
     {"id": "polar", "minutes": 850, "de": ("Eismeer", "im Eismeer", "Oben Eis, darunter klares, kaltes Wasser."),
      "en": ("Polar Sea", "in the polar sea", "Ice above, crisp water below."),
-     "live": [("sealPup", 28, 48, 30, 1), ("narwhal", 52, 62, 32, 1), ("penguin", 25, 14.500, 22, 0), ("puffin", 54, 18.500, 17, 0)]},
+     "live": [("sealPup", 28, 48, 30, 1), ("narwhal", 52, 62, 32, 1), ("penguin", 25, 17.100, 22, 0), ("puffin", 55.400, 15.900, 17, 0)]},
     {"id": "deepSea", "minutes": 1250, "de": ("Tiefsee", "in der Tiefsee", "Dunkel und ruhig, beleuchtet von Tieren, die leuchten."),
      "en": ("Deep Sea", "in the deep sea", "Dark and calm, lit by creatures that glow."),
      "live": [("anglerfish", 26, 38, 30, 1), ("jellyfish", 58, 20, 26, 1), ("dumboOctopus", 54, 58, 22, 1), ("lanternfish", 30, 18, 20, 1)]},
@@ -79,13 +81,16 @@ def moonlit(name, img, cls="", style="", up="{UP}"):
     return f'<picture{more}><source class="night-pic" media="(prefers-color-scheme: dark)" srcset="{up}assets/art/{name}-night.webp">{img}</picture>'
 
 
-def pal(riv, cls="", state=1, w=520, h=520, kind="friends", style="", eager=False, up="{UP}", alt="", extra=""):
-    """A friend: its picture, which assets/live.js swaps for the living one."""
+def pal(riv, cls="", state=1, w=520, h=520, kind="friends", style="", eager=False, up="{UP}", alt="", extra="", dark=False):
+    """A friend: its picture, which assets/live.js swaps for the living one. `dark`: it lives where it is always night."""
     s = f' style="{style}"' if style else ""
     k = "" if kind == "friends" else f' data-kind="{kind}"'
     load = ' fetchpriority="low"' if eager else ' loading="lazy"'
-    img = moonlit(f"{kind}/{riv}", f'<img src="{up}assets/art/{kind}/{riv}.webp" alt="{alt}" width="{w}" height="{h}"{load} decoding="async">', up=up)
-    cls = f"{cls} lively" if f"{kind}/{riv}" in NIGHTS else cls
+    own = f"{kind}/{riv}" in NIGHTS  # it has a night of its own
+    img = f'<img src="{up}assets/art/{kind}/{riv}{"-night" if dark and own else ""}.webp" alt="{alt}" width="{w}" height="{h}"{load} decoding="async">'
+    img = img if dark else moonlit(f"{kind}/{riv}", img, up=up)
+    cls = f"{cls} lively" if own else cls
+    extra += " data-dark" if dark and own else ""
     return f'<span class="pal {cls}" data-riv="{riv}" data-state="{state}"{k}{s}{extra}>{img}</span>'
 
 
@@ -98,7 +103,7 @@ def decor(name, x, bottom, size, cls="", flip=False, live=False, style="", dark=
     `dark`: it stands where it is always night."""
     s = f"--x:{fmt(x)}%;--b:{fmt(bottom)}%;--s:{fmt(size)}{'%' if size <= 20 else 'px'};{'--f:-1;' if flip else ''}{style}"
     if live:
-        return pal(name, f"decor {cls}", 0, 560, 560, "decor", s)
+        return pal(name, f"decor {cls}", 0, 560, 560, "decor", s, dark=dark)
     return decor_image(name, cls, s, dark)
 
 
@@ -224,7 +229,7 @@ def lagoon(lang, T):
 <div class="bed" aria-label="{T('Deine Lagune', 'Your lagoon')}" role="img">
 <div class="cliff">{scenery.ledge()}
 {decor('seaweed', 7, 83, 10.5, live=True)}{decor('coral', 19.500, 80.500, 10.5)}{decor('chest', 33, 78, 11.5, live=True)}{decor('sand-castle', 50.500, 79.500, 11.800, live=True)}{decor('starfish', 61, 76, 4.200, 'tilt', live=True)}{decor('fan-coral', 71, 81.500, 10.5)}{decor('shells', 13, 75.500, 5.400, live=True)}
-<div class="on-rock" aria-hidden="true">{decor('tube-sponges', 75.5, 66.4, 7)}{decor('sea-urchin', 74.5, 41, 4.2)}{decor('brain-coral', 70.4, 41.2, 6)}{decor('anchor', 68.5, 21, 9.5)}{decor('anemone', 19, 45.8, 6)}{decor('staghorn-coral', 44, 26.8, 7)}</div>
+<div class="on-rock" aria-hidden="true">{decor('tube-sponges', 75.5, 66.4, 7)}{decor('sea-urchin', 74.5, 41, 4.2)}{decor('brain-coral', 70.4, 41.2, 6, live=True)}{decor('anchor', 68.5, 21, 9.5)}{decor('anemone', 19, 45.8, 6)}{decor('staghorn-coral', 44, 26.8, 7, live=True)}</div>
 <div class="cave">{friend('moray', 'peeks', 1)}</div></div>
 <div class="school home" data-school="lagoon">{friend('mantaRay', 'swim far-off', 1, '--x:62%;--y:10%;--s:190px', extra=' data-speed="16"')}</div>
 </div>

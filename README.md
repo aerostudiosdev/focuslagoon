@@ -44,6 +44,8 @@ python3 tools/build.py
 
 Drawings made for 1.1 bring more with them: a night of their own, their own answer to a tap, and friends that look around and turn by themselves. `art.mjs` notices, writes a second still for the night and lists them in `tools/nights.json`; the pages pick the rest up on their own.
 
+A place is put together from its backdrop, the moving water line and the seabed. The seabeds are finished drawings, one for the day and one for the night, in `tools/floors`. `liveDecor` in `tools/art.json` lists the decor that comes to life on the page; everything else stays a picture. What lives where it is always dark (`dark=True` in `home.py` and `features.py`) wears its night by day, too.
+
 ## What stays the way it is
 
 - No cookies, nothing stored in the browser, no analytics and no request to any other server. The privacy policy promises it, so fonts, pictures and the Rive runtime with its WASM file all live in `assets/`.

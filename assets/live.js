@@ -36,7 +36,7 @@ const sizes = able ? new ResizeObserver((entries) => { for (const e of entries) 
 
 class Pal {
   constructor(el) {
-    this.el = el; this.id = ++count; this.state = +(el.dataset.state || 1); this.near = false; this.live = false; this.gone = false; this.acts = false; this.eyes = 0; this.dark = false; this.lit = night;
+    this.el = el; this.id = ++count; this.state = +(el.dataset.state || 1); this.near = false; this.live = false; this.gone = false; this.acts = false; this.eyes = 0; this.dark = 'dark' in el.dataset; this.lit = night || this.dark;
     el.pal = this; pals.set(this.id, this);
     if (able) { near.observe(el); sizes.observe(el); }
   }

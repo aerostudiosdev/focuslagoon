@@ -168,17 +168,17 @@ def twilight(lang, T):
 
 
 def deep(lang, T, icons):
-    from home import friend, picture, BY_ID
+    from home import friend, picture, NIGHTS
     rivets = "".join(f'<i style="--a:{a}deg"></i>' for a in range(0, 360, 30))
     reef = [("blueTang", 24, 34, 28, 1), ("clownfish", 56, 58, 22, 1), ("reefShark", 46, 16, 34, 1), ("lionfish", 24, 62, 24, 1)]
     fish = "".join(friend(f, "who", st, f"--x:{x}%;--y:{y}%;--s:{s}%") for f, x, y, s, st in reef)
     hidden = [("giant-isopod", 8, 78, 130), ("lanternfish", 34, 12, 120), ("jellyfish", 80, 22, 150), ("nautilus", 60, 84, 120), ("dumbo-octopus", 90, 66, 140), ("moray", 22, 48, 170)]
-    shy = "".join(f'<img src="{{UP}}assets/art/friends/{f}.webp" alt="" width="520" height="520" loading="lazy" decoding="async" style="--x:{x}%;--y:{y}%;--s:{s}px">' for f, x, y, s in hidden)
+    shy = "".join(f'<img src="{{UP}}assets/art/friends/{f}{"-night" if f"friends/{f}" in NIGHTS else ""}.webp" alt="" width="520" height="520" loading="lazy" decoding="async" style="--x:{x}%;--y:{y}%;--s:{s}px">' for f, x, y, s in hidden)
     privacy = "datenschutz.html" if lang == "de" else "en/privacy.html"
     return f"""
 <section class="zone deep" id="plus" data-depth="1600" data-name="{T('Tiefsee', 'Deep sea')}">
 <div class="wrap plus">
-<div class="porthole"><div class="glass">{picture('worlds/coralReef', night=False, alt=T('Das Korallenriff mit seinen Bewohnern', 'The coral reef with its residents'))}{fish}</div><div class="frame" aria-hidden="true">{rivets}</div></div>
+<div class="porthole"><div class="glass">{picture('worlds/coralReef', alt=T('Das Korallenriff mit seinen Bewohnern', 'The coral reef with its residents'))}{fish}</div><div class="frame" aria-hidden="true">{rivets}</div></div>
 <div class="copy">
 <p class="kicker"><i class="pearl"></i>Lagoon Plus</p>
 <h2>{T('Tauch tiefer ein.', 'Dive deeper.')}</h2>
@@ -194,7 +194,7 @@ def deep(lang, T, icons):
 </div>
 <div class="dark" id="{T('versprochen', 'promise')}" data-depth="2900">
 <div class="hidden-life" aria-hidden="true">{shy}</div><i class="lamp" aria-hidden="true"></i>
-{friend('anglerfish', 'angler', 1)}
+{friend('anglerfish', 'angler', 1, dark=True)}
 <div class="wrap">
 <h2>{T('Deine Daten bleiben bei dir.', 'Your data stays with you.')}</h2>
 <div class="promise">
@@ -220,7 +220,7 @@ def floor(lang, T, store):
 <p class="note">{T('Für iPhone und iPad · In 7 Sprachen: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch und Japanisch', 'For iPhone and iPad · In 7 languages: English, German, Spanish, French, Italian, Portuguese and Japanese')}</p>
 </div>
 <div class="grave" aria-hidden="true">{scenery.seabed()}
-{decor('shipwreck', 15, 34, 300, style='--mx:20%')}{decor('glow-coral', 33, 26, 130, live=True, style='--mx:52%')}{decor('lantern', 63, 24, 150, live=True, style='--mx:82%')}{decor('chest', 72, 14, 130, flip=True, style='--mx:70%', dark=True)}{decor('tube-worms', 84, 30, 140, 'roomy')}{decor('glow-mushrooms', 48, 12, 90, style='--mx:36%')}
-{friend('giantIsopod', 'strolls', 5, '--s:120px;--b:9%')}
+{decor('shipwreck', 15, 34, 300, live=True, dark=True, style='--mx:20%')}{decor('glow-coral', 33, 26, 130, live=True, dark=True, style='--mx:52%')}{decor('lantern', 63, 24, 150, live=True, dark=True, style='--mx:82%')}{decor('chest', 72, 14, 130, flip=True, live=True, dark=True, style='--mx:70%')}{decor('tube-worms', 84, 30, 140, 'roomy', live=True, dark=True)}{decor('glow-mushrooms', 48, 12, 90, live=True, dark=True, style='--mx:36%')}
+{friend('giantIsopod', 'strolls', 5, '--s:120px;--b:9%', dark=True)}
 </div>
 </section>"""

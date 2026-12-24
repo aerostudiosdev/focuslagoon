@@ -261,7 +261,7 @@ const schools = Object.fromEntries($$('.school').map((el) => [el.dataset.school,
 function answer(el) { const id = el.dataset.id || idOf(el.dataset.riv); if (id) el.addEventListener('click', () => greet(el, el.dataset.id || idOf(el.dataset.riv))); }
 $$('.who, .on-water, .mate, .strolls, .swims, .peeks').forEach(answer);
 /* In the decor drawn for 1.1 somebody is at home: the octopus in the chest, the little fish in the castle. */
-$$('.bed .lively').forEach((d) => d.addEventListener('click', () => pal(d).tap()));
+$$('.bed .lively, .grave .decor.lively').forEach((d) => d.addEventListener('click', () => pal(d).tap()));
 
 /* ---------- 5 m: a little focus session to try ---------- */
 {

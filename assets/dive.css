@@ -95,7 +95,7 @@ button.pebble:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgb
 /* The page lies over sky and water; only what is really there takes a tap (the sun is behind it). */
 .hero { position: static; }
 .hero, .hero-text, .hero-scene, .bed { pointer-events: none; }
-.bed .lively { pointer-events: auto; cursor: pointer; }
+.bed .lively, .grave .lively { pointer-events: auto; cursor: pointer; }
 .hero-text > *, .hero .pal { pointer-events: auto; }
 .hero-text { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: min(600px, 54%); min-height: calc(max(850px, 100svh + 180px) - var(--below) - 24px); padding-top: 74px; }
 .dive h1 span { display: block; }
@@ -166,14 +166,16 @@ button.pebble:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgb
 @keyframes gain { 0% { opacity: 0; transform: translateY(40px) scale(.5); } 18%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-46px); } }
 
 /* The lagoon you fill, on a ledge of sand, and the edge where it drops into the blue */
-.bed { --cliff: clamp(1200px, 100vw, 1760px); position: relative; height: calc(330px + var(--cliff) * .59); margin-top: -56px; }
+.bed { --cave: #14394f; --cliff: clamp(1200px, 100vw, 1760px); position: relative; height: calc(330px + var(--cliff) * .59); margin-top: -56px; }
 .cliff { position: absolute; left: 0; top: 330px; width: var(--cliff); aspect-ratio: 1440 / 960; }
 .ledge { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stone { fill: rgba(255, 255, 255, .085); } .shelf { fill: rgba(226, 246, 236, .3); } .cleft { fill: rgba(6, 40, 62, .15); } .hole { fill: rgba(5, 28, 48, .58); }
 .on-rock .decor { filter: saturate(.8) brightness(.86); }
-/* The moray looks out of its cave: everything left of the cave's rim is hidden. */
-.cave { position: absolute; left: 53.3%; top: 37.6%; width: 24%; height: 14%; clip-path: inset(-60% 0 0 0 round 0 0 0 56px); pointer-events: none; }
+/* The moray looks out of its cave: along the cave's rim it is cut off. */
+.cave { position: absolute; left: 53.3%; top: 37.6%; width: 24%; height: 14%; clip-path: polygon(14% -100%, 14% 10%, 6% 17%, 2.5% 25%, 0 38%, -1% 51%, 0 65%, 1.3% 75%, 5% 84%, 11% 90%, 27% 93%, 45% 100%, 120% 100%, 120% -100%); pointer-events: none; }
 .cave .peeks { position: absolute; width: 98%; left: -39%; top: -84%; cursor: pointer; pointer-events: auto; animation: peek 9s ease-in-out infinite; }
+/* Its tail is lost in the dark of the cave. */
+.cave::after { content: ""; position: absolute; left: -1%; top: 0; width: 21%; height: 100%; background: linear-gradient(90deg, var(--cave) 12%, transparent); }
 @keyframes peek { 0%, 22%, 100% { transform: translateX(-13%); } 34%, 82% { transform: translateX(9%); } }
 .cave .peeks.hop { animation: peek-out 1.9s var(--ease); }
 @keyframes peek-out { 0%, 100% { transform: translateX(0); } 20%, 76% { transform: translateX(21%); } }
@@ -354,8 +356,9 @@ button.pebble:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgb
 .hidden-life { position: absolute; inset: 0; z-index: -1; -webkit-mask-image: radial-gradient(circle 270px at var(--lx) var(--ly), #000 20%, transparent); mask-image: radial-gradient(circle 270px at var(--lx) var(--ly), #000 20%, transparent); }
 .hidden-life img { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: auto; translate: -50% -50%; opacity: .8; }
 .lamp { position: absolute; left: 0; top: 0; width: 640px; height: 640px; margin: -320px; z-index: -2; border-radius: 50%; background: radial-gradient(circle closest-side, rgba(255, 226, 160, .34), rgba(255, 226, 160, .12) 42%, transparent); transform: translate(var(--px, 76vw), var(--py, 66px)); will-change: transform; }
-.angler { position: absolute !important; left: 0; top: 0; width: var(--fish); z-index: 1; transform: translate(calc(var(--px, 76vw) - var(--fish) * .781), calc(var(--py, 66px) - var(--fish) * .229)); pointer-events: none; }
-.back .angler { transform: translate(calc(var(--px, 76vw) - var(--fish) * .219), calc(var(--py, 66px) - var(--fish) * .229)) scaleX(-1); }
+/* The light hangs in the middle of where its lure swings: 67 % from the left, 26 % from the top. */
+.angler { position: absolute !important; left: 0; top: 0; width: var(--fish); z-index: 1; transform: translate(calc(var(--px, 76vw) - var(--fish) * .67), calc(var(--py, 66px) - var(--fish) * .262)); pointer-events: none; }
+.back .angler { transform: translate(calc(var(--px, 76vw) - var(--fish) * .33), calc(var(--py, 66px) - var(--fish) * .262)) scaleX(-1); }
 .dark .wrap { position: relative; z-index: 2; }
 .promise { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(28px, 5vw, 72px); margin-top: 44px; }
 .promise svg { width: 44px; height: 44px; color: var(--glow); display: block; margin-bottom: 16px; }
