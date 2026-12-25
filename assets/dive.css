@@ -396,6 +396,7 @@ button.pebble:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgb
 
 /* ---------- The turtle that dives along, and how deep it is ---------- */
 .along { position: fixed !important; z-index: 16; left: 0; top: 0; cursor: pointer; will-change: transform; border-radius: 50%; }
+.along.afloat { position: absolute !important; }
 .spot { visibility: hidden; aspect-ratio: 1; display: block; }
 .gauge { position: fixed; z-index: 15; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility .4s; font-family: var(--rounded); color: var(--on-water); }
 .gauge.there { opacity: 1; visibility: visible; }

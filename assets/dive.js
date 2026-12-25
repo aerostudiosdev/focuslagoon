@@ -114,7 +114,7 @@ let swimmer = null;
 if (canLive && diver) {
   const spot = document.createElement('span'); spot.className = 'diver spot'; diver.before(spot);
   diver.classList.remove('diver'); diver.classList.add('along'); document.body.append(diver);
-  swimmer = { el: diver, spot, x: 0, y: 0, vx: 0, vy: 0, s: 1, face: 1, tilt: 0, placed: false, state: STATE.swim };
+  swimmer = { el: diver, spot, x: 0, y: 0, vx: 0, vy: 0, s: 1, face: 1, tilt: 0, placed: false, afloat: false, state: STATE.swim };
   let told = null; /* first what fits the place, then what it always wanted to say */
   const speak = () => { const m = bounds[zoneNow].m; greet(diver, 'turtle', COMMENTS[m] && told !== m ? COMMENTS[m] : null); told = m; };
   diver.setAttribute('role', 'button'); diver.tabIndex = 0; diver.setAttribute('aria-label', FRIENDS.turtle.n);
@@ -145,8 +145,11 @@ function glide(now) {
   m.tilt = mix(m.tilt, nose, 1 - Math.exp(-dt * 6)); swing(m, now, dt, 9);
   if (Math.abs(m.vy) > 220) { m.ahead = true; m.el.pal?.look(m.vy > 0 ? LOOK.down : LOOK.up); } else if (m.ahead) { m.ahead = false; m.el.pal?.look(LOOK.free); }
   const flip = Math.abs(m.turn) < 0.12 ? 0.12 * Math.sign(m.turn || 1) : m.turn;
+  /* Safari on the iPhone shows the page beneath its bar, but cuts off there whatever is fixed. So down there it belongs to the page. */
+  const low = m.y + goal.w * m.s * 0.5 - innerHeight; if (m.afloat ? low < -8 : low > -2) m.el.classList.toggle('afloat', (m.afloat = !m.afloat));
+  const sea = m.afloat ? scrollY : 0;
   m.el.style.width = `${goal.w}px`;
-  m.el.style.transform = `translate3d(${m.x - goal.w / 2}px,${m.y - goal.w / 2}px,0) scale(${m.s}) rotate(${m.tilt.toFixed(2)}deg) scaleX(${flip.toFixed(3)})`;
+  m.el.style.transform = `translate3d(${m.x - goal.w / 2}px,${m.y - goal.w / 2 + sea}px,0) scale(${m.s}) rotate(${m.tilt.toFixed(2)}deg) scaleX(${flip.toFixed(3)})`;
   const still = Math.hypot(m.vx, m.vy) < 2 && Math.hypot(goal.x - m.x, goal.y - m.y) < 0.6 && Math.abs(goal.s - m.s) < 0.004 && Math.abs(m.turn - m.face) < 0.01 && Math.abs(m.tilt) < 0.2;
   if (still) gliding = false; else requestAnimationFrame(glide);
 }
