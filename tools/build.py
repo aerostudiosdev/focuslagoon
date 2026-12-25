@@ -216,8 +216,8 @@ def page(key, lang, title, description, body):
 {ROBOTS}<link rel="canonical" href="{BASE_URL}{path.replace("index.html", "")}">
 <link rel="alternate" hreflang="de" href="{BASE_URL}{PAGES[key][0].replace("index.html", "")}">
 <link rel="alternate" hreflang="en" href="{BASE_URL}{PAGES[key][1].replace("index.html", "")}">
-<link rel="icon" type="image/png" href="{up}assets/favicon.png">
-<link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="{up}assets/art/favicon.png">
+<link rel="apple-touch-icon" href="{up}assets/art/apple-touch-icon.png">
 <link rel="preload" href="{up}assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/style.css?v={CSS_VERSION}">{dive_css}
 <link rel="stylesheet" href="{up}assets/night.css?v={NIGHT_VERSION}" media="(prefers-color-scheme: dark)" id="night">
@@ -538,7 +538,7 @@ def not_found():
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#cdeeea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c4d59" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/png" href="{base}assets/favicon.png">
+<link rel="icon" type="image/png" href="{base}assets/art/favicon.png">
 <link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}">
 <link rel="stylesheet" href="{base}assets/night.css?v={NIGHT_VERSION}" media="(prefers-color-scheme: dark)">
 <script>document.documentElement.classList.replace("no-js","js")</script>

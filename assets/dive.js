@@ -102,7 +102,7 @@ const lookTo = (dx, dy, face, size) => (Math.hypot(dx, dy) < size * 0.4 ? LOOK.f
 /* ---------- The turtle dives along ---------- */
 const COMMENTS = de
   ? { 0: 'Das Wasser ist herrlich. Kommst du mit?', 30: 'Komm, ich zeig dir meine Lieblingsorte.', 180: 'Hier draußen kenne ich jeden.', 420: 'Pst. Hier schlafen gerade ein paar Apps.', 1600: 'Hier unten leuchtet jeder ein bisschen.', 2900: 'Was ich weiß, bleibt unter uns.', 3800: 'Tiefer geht’s nicht. Jedenfalls nicht beim Scrollen.' }
-  : { 0: 'The water’s lovely. Are you coming?', 30: 'Come on, I’ll show you my favourite places.', 180: 'I know everyone out here.', 420: 'Shh. A few apps are asleep down here.', 1600: 'Everyone glows a little down here.', 2900: 'What I know stays between us.', 3800: 'This is as deep as it gets. By scrolling, anyway.' };
+  : { 0: 'The water’s lovely. Are you coming?', 30: 'Come on, I’ll show you my favorite places.', 180: 'I know everyone out here.', 420: 'Shh. A few apps are asleep down here.', 1600: 'Everyone glows a little down here.', 2900: 'What I know stays between us.', 3800: 'This is as deep as it gets. By scrolling, anyway.' };
 const wide = matchMedia('(min-width: 1420px)');
 const gauge = document.createElement('nav'); gauge.className = 'gauge'; gauge.setAttribute('aria-label', de ? 'Tauchtiefe' : 'Depth');
 gauge.innerHTML = `<ol>${zones.map((z) => `<li><a href="#${z.id}"><i class="pearl"></i><span>${z.dataset.name}</span></a></li>`).join('')}</ol><p class="metres" aria-hidden="true"><b>0</b> m</p>`;

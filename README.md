@@ -40,6 +40,8 @@ node tools/art.mjs --only share                 # the picture for shared links, 
 python3 tools/build.py
 ```
 
+The raw screenshots come from the app's `art/work/store-shots/raw-1.1` unless `--shots` names another folder; `shots` in `tools/art.json` says which ones the site shows. What isn't there keeps its old picture. The same step makes the icon in its three sizes.
+
 `tools/art.json` lists which friends, decor and worlds the site uses. Add `--pick turtle,whale` to redraw only some of them.
 
 Drawings made for 1.1 bring more with them: a night of their own, their own answer to a tap, and friends that look around and turn by themselves. `art.mjs` notices, writes a second still for the night and lists them in `tools/nights.json`; the pages pick the rest up on their own.

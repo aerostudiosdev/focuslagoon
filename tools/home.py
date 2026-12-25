@@ -181,7 +181,7 @@ def surface(lang, T, store):
 <div class="hero-scene">
 <div class="float">
 {scenery.ring('back')}
-<div class="phone"><img src="{{UP}}assets/art/shots/{lang}/focus.webp" alt="{T('Eine laufende Fokussitzung: die Schildkröte im Timer-Ring, darunter die Restzeit', 'A running focus session: the turtle inside the timer ring, the time left below')}" width="640" height="1391" fetchpriority="high"></div>
+<div class="phone"><span class="pane"><img src="{{UP}}assets/art/shots/{lang}/focus.webp" alt="{T('Eine laufende Fokussitzung: die Schildkröte im Timer-Ring, darunter die Restzeit', 'A running focus session: the turtle inside the timer ring, the time left below')}" width="640" height="1391" fetchpriority="high"></span></div>
 </div>
 {friend('duckling', 'on-water', 1)}
 </div>

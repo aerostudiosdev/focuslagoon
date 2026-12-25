@@ -118,7 +118,12 @@
     { "from": "turtle-float", "to": "friends/turtle-float", "w": 520, "h": 520, "still": true, "live": true }
   ],
   "shots": {
-    "focus": { "from": "iphone-{lang}-01-focus.png", "width": 640 },
-    "ipad": { "from": "ipad-{lang}-01-focus.png", "width": 1400 }
+    "focus": { "from": "iphone-{lang}-focus.png", "width": 640 },
+    "map": { "from": "iphone-{lang}-map.png", "width": 480 },
+    "friends": { "from": "iphone-{lang}-friends.png", "width": 480 },
+    "guest": { "from": "iphone-{lang}-guest.png", "width": 480 },
+    "color": { "from": "iphone-{lang}-color.png", "width": 480 },
+    "share": { "from": "iphone-{lang}-share.png", "width": 480 },
+    "ipad": { "from": "ipad-{lang}-focus.png", "width": 1400 }
   }
 }

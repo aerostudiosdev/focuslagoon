@@ -39,6 +39,34 @@ def torn(seed, w=300, h=200, step=11, fray=2.2):
     return "polygon(" + ",".join(f"{100 * x / w:.1f}% {100 * y / h:.1f}%" for x, y in pts) + ")"
 
 
+def snaps(lang, T):
+    """Five pictures from the app itself: what the page tells about but can't be tried here."""
+    shots = [
+        ("map", T('Deine Seekarte', 'Your sea chart'),
+         T('Jede Fokussitzung bringt dich ein Stück weiter, bis hinunter in die Tiefsee.', 'Every focus session takes you a little further, all the way down to the deep sea.'),
+         T('Die Seekarte in der App: der Weg von der Lagune über See, Fluss und Ozean bis ins Eismeer', 'The sea chart in the app: the way from the lagoon past the lake, the river and the ocean to the Polar Sea')),
+        ("friends", T('Ein Blick ins Eismeer', 'A look at the Polar Sea'),
+         T('Robben auf dem Eis, ein Papageitaucher darüber, Narwal und Pinguin darunter. Hier ist immer etwas los.', 'Seals on the ice, a puffin above it, a narwhal and a penguin below. There’s always something going on.'),
+         T('Das Eismeer in der App, über und unter dem Eis', 'The Polar Sea in the app, above and below the ice')),
+        ("guest", T('Seltene Gäste', 'Rare guests'),
+         T('Ab und zu kommt jemand für ein paar Tage vorbei. Tauchst du in der Zeit ab, bleibt eine Postkarte im Gästebuch.', 'Now and then someone stops by for a few days. Dive in while they’re here, and a postcard stays in your guest book.'),
+         T('Die Postkarte des Graureihers: Grüße vom Fluss', 'The gray heron’s postcard: Greetings from the river')),
+        ("color", T('Tricks und Farben', 'Tricks and colors'),
+         T('Wer oft mit dir taucht, sammelt Sterne. Der vierte bringt einen Trick, der fünfte eine zweite Farbe.', 'Friends that dive with you often collect stars. The fourth brings a trick, the fifth a second color.'),
+         T('Die Karte des Oktopus mit fünf Sternen, dem Trick Jonglieren und der Farbe Bernstein', 'The octopus’s card with five stars, the trick Juggling and the color Amber')),
+        ("share", T('Dein Tauchgang zum Teilen', 'Your dive, ready to share'),
+         T('Als kurzer Clip oder als Bild. Woran du gearbeitet hast, bleibt privat.', 'As a short clip or an image. What you worked on stays private.'),
+         T('Eine fertige Sitzung zum Teilen: 25 Minuten Fokus mit dem Pinguin', 'A finished session to share: 25 minutes of focus with the penguin')),
+    ]
+    items = "".join(
+        f'<li><div class="phone"><span class="pane"><img src="{{UP}}assets/art/shots/{lang}/{s}.webp" alt="{alt}" width="480" height="1043" loading="lazy" decoding="async"></span></div><h4>{name}</h4><p>{text}</p></li>'
+        for s, name, text, alt in shots)
+    return f"""<div class="snaps">
+<h3>{T('Was unterwegs auf dich wartet', 'What’s waiting along the way')}</h3>
+<div class="reel" role="region" tabindex="0" aria-label="{T('Bilder aus der App', 'Pictures from the app')}"><ul>{items}</ul></div>
+</div>"""
+
+
 def twilight(lang, T):
     from home import LETTERS, decor, friend, moonlit, pal, bubble_shine, picture, BY_ID, ICON_MOON
     icons = "".join(
@@ -146,6 +174,7 @@ def twilight(lang, T):
 </div>
 
 <div class="wrap">
+{snaps(lang, T)}
 <div class="feature pad">
 <div class="tablet"><img src="{{UP}}assets/art/shots/{lang}/ipad.webp" alt="{T('FocusLagoon auf dem iPad: eine laufende Fokussitzung im Querformat', 'FocusLagoon on iPad: a running focus session in landscape')}" width="1400" height="1050" loading="lazy" decoding="async"></div>
 <div class="copy">

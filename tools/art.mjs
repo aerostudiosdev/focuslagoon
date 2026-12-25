@@ -83,7 +83,7 @@ if (wants('extras')) for (const x of art.extras.filter((x) => picked(x.to))) {
   if (x.live) pack(x.from, x.to);
 }
 /* Screenshots of the app and its icon. Without the folder of raw screenshots the ones on the page stay. */
-const raw = option('shots')?.[0] || path.join(app, '../art/work/store-shots/raw');
+const raw = option('shots')?.[0] || path.join(app, '../art/work/store-shots/raw-1.1');
 if (wants('shots')) for (const [id, s] of Object.entries(art.shots)) if (picked(id)) for (const lang of ['de', 'en']) {
   const from = path.join(raw, s.from.replace('{lang}', lang));
   if (!fs.existsSync(from)) { console.log(`shots/${lang}/${id}: no ${from}, keeping the old one`); continue; }
@@ -91,7 +91,9 @@ if (wants('shots')) for (const [id, s] of Object.entries(art.shots)) if (picked(
   const { data } = await page.evaluate((o) => window.convert(o), { url, width: s.width });
   log(`shots/${lang}/${id}`, save(`shots/${lang}/${id}.webp`, data));
 }
-if (wants('shots') && picked('icon')) { const { data } = await page.evaluate((o) => window.convert(o), { url: '/app/icon.png', width: 256, quality: 0.9 }); log('icon', save('icon.webp', data)); }
+if (wants('shots') && picked('icon')) for (const [file, width] of [['icon.webp', 256], ['favicon.png', 64], ['apple-touch-icon.png', 180]]) {
+  const { data } = await page.evaluate((o) => window.convert(o), { url: '/app/icon.png', width, quality: 0.9, png: file.endsWith('.png') }); log(file, save(file, data));
+}
 /* The picture that shows up where someone shares a link: the first screen of the page itself, in both languages. */
 if (wants('share')) for (const lang of ['de', 'en']) {
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });

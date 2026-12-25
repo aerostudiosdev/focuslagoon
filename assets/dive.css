@@ -109,7 +109,10 @@ button.pebble:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgb
 .float { position: relative; height: 100%; animation: float 7s ease-in-out infinite; transform-origin: 50% 74%; }
 @keyframes float { 0%, 100% { transform: translateY(0) rotate(2.600deg); } 50% { transform: translateY(-9px) rotate(.6deg); } }
 .phone { position: relative; border-radius: 42px; padding: 9px; background: linear-gradient(145deg, #34494e, #0f1d21); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
-.phone > img { display: block; width: 100%; height: auto; border-radius: 34px; background: #cdeeea; }
+.pane { position: relative; display: block; }
+.pane img { display: block; width: 100%; height: auto; border-radius: 34px; background: #cdeeea; }
+/* The camera: a screenshot shows it only now and then, a phone always. */
+.pane::after { content: ""; position: absolute; left: 39.24%; top: 1.46%; width: 21.5%; height: 3.84%; border-radius: 99px; background: #000; }
 .float .phone { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 30px 40px -18px rgba(16, 51, 58, .4); }
 .ring { position: absolute; left: 50%; width: 170%; height: auto; translate: -50% 50%; bottom: var(--dip); overflow: visible; }
 .on-water { position: absolute; width: 128px; left: calc(100% + 104px); bottom: calc(var(--dip) - 62px); animation: float 5.2s -2s ease-in-out infinite; }
@@ -329,6 +332,15 @@ button.pebble:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgb
 .piece.held { cursor: grabbing; } .piece.held img { transform: scaleX(var(--turn, 1)) translateY(-10px) rotate(-3deg); }
 .visitor { position: absolute; left: 0; bottom: 3%; width: calc(var(--s) * var(--k, 1)); z-index: 300; pointer-events: none; transform: translateX(var(--at, 60px)) scaleX(var(--look, 1)); }
 
+.snaps { margin-top: 110px; }
+.snaps > h3 { text-align: center; }
+.snaps ul { list-style: none; margin: 0; padding: 26px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(16px, 2vw, 26px); }
+.snaps li { text-align: center; container-type: inline-size; } .snaps li:nth-child(2n) { margin-top: 46px; }
+.snaps .phone { padding: 3cqw; border-radius: 17cqw; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 26px 36px -16px rgba(3, 10, 28, .55); }
+.snaps .pane img { border-radius: 14cqw; }
+.snaps h4 { font: 800 19px/1.25 var(--rounded); margin: 22px 0 6px; text-wrap: balance; }
+.snaps p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--on-deep2); text-wrap: balance; }
+
 .pad { grid-template-columns: 1.500fr 1fr; margin-top: 130px; }
 .tablet { padding: 13px; border-radius: 34px; background: linear-gradient(145deg, #34494e, #0f1d21); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 40px 60px -20px rgba(3, 10, 28, .5); rotate: -1.500deg; }
 .tablet img { display: block; width: 100%; height: auto; border-radius: 22px; }
@@ -462,6 +474,9 @@ button.pebble:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgb
   .plus { grid-template-columns: 1fr; } .porthole { width: min(440px, 100%); margin: 0 auto; }
   .promise { grid-template-columns: 1fr; gap: 34px; } .dark { margin-top: 90px; padding: 170px 0 110px; }
   .side { display: none; }
+  /* On small screens the five phones lie side by side, to be pushed through with a finger. */
+  .snaps { margin-top: 84px; } .reel { margin: 0 -22px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .reel::-webkit-scrollbar { display: none; }
+  .snaps ul { display: flex; gap: 22px; width: max-content; padding: 18px calc(50vw - 122px) 34px; } .snaps li { width: 244px; scroll-snap-align: center; } .snaps li:nth-child(2n) { margin-top: 0; }
 }
 @media (min-width: 740px) and (max-width: 900px) { /* all nine places fit side by side */
   .orbs { margin: 0; padding: 12px 0; gap: 8px; justify-content: space-between; overflow: visible; } .orb { flex: 1 1 0; } .orb-pic { width: 64px; height: 64px; }

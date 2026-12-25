@@ -71,13 +71,13 @@ window.still = async ({ url, size = 520, height = size, state = null, t = 1.2, q
   return { data: webp(c, quality), box: bounds(c), ownNight: await ownNight(url) };
 };
 
-window.convert = async ({ url, width, quality = 0.84, crop = null }) => {
+window.convert = async ({ url, width, quality = 0.84, crop = null, png = false }) => {
   const img = new Image(); img.src = url; await img.decode();
   const [cx, cy, cw, ch] = crop || [0, 0, img.naturalWidth, img.naturalHeight];
   const w = Math.min(width || cw, cw), h = Math.round((ch * w) / cw);
   const c = picture(w, h); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
   g.drawImage(img, cx, cy, cw, ch, 0, 0, w, h);
-  return { data: webp(c, quality), w, h };
+  return { data: png ? c.toDataURL('image/png') : webp(c, quality), w, h };
 };
 
 const mix = (a, b, t) => { const p = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join()})`; };
