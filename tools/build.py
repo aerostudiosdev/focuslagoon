@@ -25,7 +25,7 @@ PRIVACY_UPDATED = {"de": "17. Dezember 2026", "en": "17 December 2026"}
 # App Store. The Apple ID is fixed; the link only goes live when APP_LIVE is True.
 # At launch: set APP_LIVE = True, run this script, push. Nothing else to change.
 APP_STORE_ID = "6842024713"
-APP_LIVE = False
+APP_LIVE = True
 APP_STORE_URL = f"https://apps.apple.com/app/id{APP_STORE_ID}" if APP_LIVE else None
 # Safari on iPhone and iPad shows its own "open in the App Store" banner for this tag.
 SMART_BANNER = f'\n<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">' if APP_LIVE else ""
