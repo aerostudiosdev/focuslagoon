@@ -26,6 +26,7 @@ OWNER = {
     "email": "kaiserv54@gmail.com",  # contact address; written into the pages obfuscated, put together by a script
 }
 UPDATED = {"de": "17. Dezember 2026", "en": "17 December 2026"}
+# The privacy policy names the guest book and sharing of 1.1 already: set this date to the day it goes live.
 PRIVACY_UPDATED = {"de": "17. Dezember 2026", "en": "17 December 2026"}
 # App Store. The Apple ID is fixed; the link only goes live when APP_LIVE is True.
 # At launch: set APP_LIVE = True, run this script, push. Nothing else to change.
@@ -279,19 +280,23 @@ PRIVACY = {
 <p>Verantwortlich ist der Anbieter von FocusLagoon (siehe <a href="impressum.html">Impressum</a>). Erreichbar per E-Mail: {email_link()}</p>
 
 <h2>Was auf deinem Gerät bleibt</h2>
-<p>Deine Fokussitzungen, eingegebenen Aufgaben, deine Lagune, Perlen, Deko, Flaschenpost und Einstellungen werden auf deinem Gerät (iPhone oder iPad) gespeichert. Es gibt kein Konto und keinen eigenen Server. Wir können diese Daten nicht sehen.</p>
+<p>Deine Fokussitzungen, eingegebenen Aufgaben, deine Lagune, Perlen, Deko, Flaschenpost, dein Gästebuch und Einstellungen werden auf deinem Gerät (iPhone oder iPad) gespeichert. Im Gästebuch steht, welcher Gast an welchen Tagen da war und welcher Freund dich dabei begleitet hat. Es gibt kein Konto und keinen eigenen Server. Wir können diese Daten nicht sehen.</p>
 
 <h2>Dein Vorname (freiwillig)</h2>
 <p>Wenn du der App deinen Vornamen gibst, nutzt sie ihn nur, um dich in der App und in Mitteilungen auf deinem Gerät anzusprechen. Er wird mit deinen anderen Daten auf dem Gerät gespeichert (und in deiner iCloud-Kopie, wenn die iCloud-Sicherung an ist) und nie an uns oder einen anderen Dienst gesendet. Du kannst ihn jederzeit in den Einstellungen ändern oder löschen.</p>
 
 <h2>iCloud-Sicherung</h2>
-<p>Ist die iCloud-Sicherung an (Einstellungen → iCloud), legt die App eine Kopie deines Fortschritts, samt Sitzungsverlauf und Aufgabennamen, in deiner eigenen iCloud ab (Apples iCloud-Schlüssel-Wert-Speicher). So kommt er auf einem neuen Gerät oder nach einer Neuinstallation zurück, und deine Geräte mit demselben Apple Account können denselben Stand nutzen. Apple speichert diese Kopie unter deinem Apple Account; wir haben keinen Zugriff darauf. Du kannst die Sicherung jederzeit ausschalten, und „Alle Daten zurücksetzen“ löscht auch die Kopie. <a href="https://www.apple.com/de/legal/privacy/">Datenschutzerklärung von Apple</a>.</p>
+<p>Ist die iCloud-Sicherung an (Einstellungen → iCloud), legt die App eine Kopie deines Fortschritts, samt Sitzungsverlauf, Aufgabennamen und Gästebuch, in deiner eigenen iCloud ab (Apples iCloud-Schlüssel-Wert-Speicher). So kommt er auf einem neuen Gerät oder nach einer Neuinstallation zurück, und deine Geräte mit demselben Apple Account können denselben Stand nutzen. Apple speichert diese Kopie unter deinem Apple Account; wir haben keinen Zugriff darauf. Du kannst die Sicherung jederzeit ausschalten, und „Alle Daten zurücksetzen“ löscht auch die Kopie. <a href="https://www.apple.com/de/legal/privacy/">Datenschutzerklärung von Apple</a>.</p>
 
 <h2>Käufe (Lagoon Plus und Unterstützung)</h2>
 <p>Zahlungen wickelt ausschließlich Apple über den App Store ab. Um zu prüfen, welche Käufe du hast, fragt die App den App Store auf deinem Gerät. Das bleibt zwischen deinem Gerät und Apple; wir erhalten keine Zahlungsdaten und weder deinen Namen noch deine E-Mail-Adresse. Von Apple bekommen wir nur zusammengefasste Verkaufsberichte, aus denen wir dich nicht erkennen können.</p>
 
 <h2>Mitteilungen, Widgets und Live-Aktivitäten</h2>
 <p>Erinnerungen und Hinweise zum Sitzungsende werden lokal auf deinem Gerät geplant; es ist kein Push-Server beteiligt. Widget und Live-Aktivität zeigen Daten aus der App an, die nur zwischen der App und ihrem Widget auf deinem Gerät geteilt werden.</p>
+
+<h2>Bilder und Clips teilen</h2>
+<p>Eine fertige Sitzung kannst du als Bild oder als kurzen Clip teilen, deine Statistik als Bild. Beides entsteht auf deinem Gerät und wird nicht an uns gesendet. Bei einer Sitzung sind die Fokuszeit, dein Begleiter, der Ort in der App (zum Beispiel der Ozean) und der Tag zu sehen. Bei der Statistik sind es der Zeitraum, deine Fokuszeit, die Zahl der Sitzungen, deine Tage in Folge und dein Begleiter. Deine Aufgaben und dein Vorname stehen nicht darauf.</p>
+<p>Geteilt wird erst, wenn du im Teilen-Menü deines Geräts selbst ein Ziel auswählst. Danach gelten die Regeln der App oder des Dienstes, an den du es schickst. Sicherst du ein Bild oder einen Clip in deinen Fotos, fragt dich iOS beim ersten Mal um Erlaubnis. FocusLagoon kann dort nur etwas hinzufügen und sieht deine vorhandenen Fotos nicht. Die Erlaubnis kannst du in den iOS-Einstellungen jederzeit wieder entziehen.</p>
 
 <h2>Apps schlafen lassen (Bildschirmzeit)</h2>
 <p>Wenn du möchtest, legt FocusLagoon während einer Fokussitzung Apps schlafen, die du auswählst. Dafür nutzt die App Apples Bildschirmzeit-Schnittstelle (Family Controls) und fragt dich vorher um Erlaubnis. Die Apps wählst du in Apples eigener Liste aus. FocusLagoon bekommt davon nur Kennungen, die allein Apple lesen kann: Welche Apps, Kategorien oder Websites du gewählt hast, erfährt die App nie, und wie lange du welche App nutzt, sieht sie auch nicht. Deine Auswahl bleibt auf deinem Gerät. Sie wird nicht an uns gesendet und nicht in die iCloud-Sicherung der App übernommen.</p>
@@ -328,19 +333,23 @@ PRIVACY = {
 <p>The controller is the provider of FocusLagoon (see <a href="imprint.html">Imprint</a>). Contact by email: {email_link()}</p>
 
 <h2>What stays on your device</h2>
-<p>Your focus sessions, the tasks you type, your lagoon, pearls, decor, messages in a bottle and your settings are stored on your device (iPhone or iPad). There is no account and no server of ours. We cannot see this data.</p>
+<p>Your focus sessions, the tasks you type, your lagoon, pearls, decor, messages in a bottle, your guest book and your settings are stored on your device (iPhone or iPad). The guest book notes which guest was here on which days, and which friend was with you. There is no account and no server of ours. We cannot see this data.</p>
 
 <h2>Your first name (optional)</h2>
 <p>If you give the app your first name, it only uses it to address you in the app and in notifications on your device. It is stored with your other data on your device (and in your iCloud copy, if iCloud Backup is on) and is never sent to us or to any other service. You can change or delete it at any time in Settings.</p>
 
 <h2>iCloud Backup</h2>
-<p>If iCloud Backup is on (Settings → iCloud), the app keeps a copy of your progress, including your session history and task names, in your own iCloud (Apple's iCloud key-value storage). That way it comes back on a new device or after reinstalling, and your devices signed in to the same Apple Account can share it. Apple stores this copy under your Apple Account; we have no access to it. You can turn it off at any time, and Reset All Data deletes the copy too. <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>.</p>
+<p>If iCloud Backup is on (Settings → iCloud), the app keeps a copy of your progress, including your session history, task names and guest book, in your own iCloud (Apple's iCloud key-value storage). That way it comes back on a new device or after reinstalling, and your devices signed in to the same Apple Account can share it. Apple stores this copy under your Apple Account; we have no access to it. You can turn it off at any time, and Reset All Data deletes the copy too. <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>.</p>
 
 <h2>Purchases (Lagoon Plus and support)</h2>
 <p>All payments are handled by Apple through the App Store. To check which purchases you have, the app asks the App Store on your device. This stays between your device and Apple; we receive no payment details and neither your name nor your email address. Apple only gives us aggregated sales reports that don't identify you.</p>
 
 <h2>Notifications, widgets and Live Activities</h2>
 <p>Reminders and "session finished" notifications are scheduled locally on your device; no push server is involved. The widget and the Live Activity show data from the app, shared only between the app and its widget on your device.</p>
+
+<h2>Sharing images and clips</h2>
+<p>You can share a finished session as an image or a short clip, and your stats as an image. Both are made on your device and are not sent to us. A session shows the focus time, your companion, the place in the app (the ocean, for example) and the day. Your stats show the time frame, your focus time, the number of sessions, your streak and your companion. Your tasks and your first name are not on them.</p>
+<p>Nothing is shared until you choose where it goes in your device's share menu. From then on, the rules of the app or service you send it to apply. If you save an image or a clip to your photos, iOS asks for your permission the first time. FocusLagoon can only add to your photos and cannot see the ones you already have. You can withdraw the permission in iOS Settings at any time.</p>
 
 <h2>Letting apps sleep (Screen Time)</h2>
 <p>If you want, FocusLagoon puts apps you choose to sleep during a focus session. For this, the app uses Apple's Screen Time interface (Family Controls) and asks for your permission first. You choose the apps in Apple's own list. FocusLagoon only receives identifiers that Apple alone can read: it never learns which apps, categories or websites you chose, and it doesn't see how long you use any app either. Your choice stays on your device. It is not sent to us and is not included in the app's iCloud Backup.</p>
